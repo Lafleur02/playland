@@ -1,0 +1,4 @@
+flask>=3
+flask-socketio>=5.4
+simple-websocket>=1
+gunicorn>=22

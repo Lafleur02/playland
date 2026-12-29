@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playland</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-code="{{ code }}" data-avatars="{{ nb_avatars }}">
+  <h1>Play<span>land</span></h1>
+
+  <main id="entree">
+    <p id="accroche">Choisis ton pseudo et ton avatar.</p>
+    <input id="pseudo" maxlength="16" placeholder="Ton pseudo" autocomplete="nickname">
+    <div id="avatars"></div>
+    <button id="commencer">Commencer</button>
+  </main>
+
+  <main id="jeu" hidden>
+    <div id="joueurs"></div>
+    <p id="statut" role="status"></p>
+    <div id="invitation">
+      <button id="inviter">Inviter quelqu'un</button>
+      <input id="lien" readonly aria-label="Lien d'invitation">
+    </div>
+    <svg id="plateau" viewBox="0 0 300 300" aria-label="Plateau de marelle"></svg>
+    <button id="revanche" hidden>Revanche</button>
+    <section id="chat">
+      <ul id="messages"></ul>
+      <div id="emojis"></div>
+      <form id="envoi">
+        <input id="texte" maxlength="120" placeholder="Écris un court message" autocomplete="off">
+        <button>Envoyer</button>
+      </form>
+    </section>
+  </main>
+
+  <p id="alerte" role="alert" hidden></p>
+  <script src="{{ url_for('static', filename='socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

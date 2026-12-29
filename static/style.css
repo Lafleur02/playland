@@ -1,0 +1,40 @@
+:root { --fond:#10261c; --carte:#1b3a2b; --vert:#12a36b; --rouge:#e0433a; --jaune:#ffc93c; --texte:#fff8e7; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0 auto; max-width:460px; padding:12px; min-height:100vh; color:var(--texte);
+  font-family:system-ui,sans-serif; text-align:center;
+  background:radial-gradient(circle at 50% 0,#2a5a40,var(--fond) 70%) fixed; }
+h1 { margin:8px 0; font-size:2.4rem; letter-spacing:1px; }
+h1 span { color:var(--jaune); }
+input,button { font:inherit; border-radius:12px; border:0; padding:12px; }
+input { width:100%; background:var(--texte); color:#222; }
+button { background:var(--jaune); color:#222; font-weight:700; cursor:pointer; }
+#commencer { width:100%; }
+#avatars { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin:12px 0; }
+#avatars button { padding:0; background:none; border:3px solid transparent; border-radius:50%; }
+#avatars button.choisi { border-color:var(--jaune); transform:scale(1.1); }
+svg.avatar { width:100%; display:block; border-radius:50%; }
+#joueurs { display:flex; gap:8px; }
+.joueur { flex:1; background:var(--carte); border-radius:16px; padding:8px; border:3px solid transparent; }
+.joueur svg { width:52px; margin:auto; }
+.joueur.actif { border-color:var(--jaune); }
+.joueur.absent { opacity:.5; }
+.joueur .pion { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:5px; }
+.j0 { background:var(--rouge); } .j1 { background:var(--jaune); }
+#invitation input { margin-top:6px; font-size:.85rem; }
+#plateau { width:100%; max-width:360px; margin:6px auto; display:block; touch-action:manipulation; }
+#plateau line { stroke:#d9b77a; stroke-width:5; stroke-linecap:round; }
+#plateau line.gagne { stroke:var(--texte); stroke-width:10; }
+#plateau .point { fill:#d9b77a; }
+#plateau .piece { stroke:#fff; stroke-width:4; transition:cx .35s,cy .35s; animation:pose .3s; }
+#plateau .piece.p0 { fill:var(--rouge); } #plateau .piece.p1 { fill:var(--jaune); }
+#plateau .piece.selection { stroke:var(--vert); stroke-width:8; }
+#plateau .cible { fill:none; stroke:var(--vert); stroke-width:4; stroke-dasharray:6 6; }
+#plateau .zone { fill:transparent; cursor:pointer; }
+@keyframes pose { from { opacity:0; r:36px; } }
+#chat { background:var(--carte); border-radius:16px; padding:8px; margin-top:8px; }
+#messages { list-style:none; margin:0; padding:0; max-height:140px; overflow-y:auto; text-align:left; overflow-wrap:anywhere; }
+#emojis button { background:none; font-size:1.5rem; padding:4px 8px; }
+#envoi { display:flex; gap:6px; }
+#alerte { position:fixed; left:12px; right:12px; bottom:12px; background:var(--rouge); padding:12px; border-radius:12px; }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
