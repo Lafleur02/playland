@@ -1,0 +1,1385 @@
+# Chaque ligne « A|B » donne une ou deux questions.
+# En-tête : [question sur A, réponse B][question sur B, réponse A]   « - » = pas de question dans ce sens
+# {} est remplacé par l'élément. Les mauvaises réponses viennent des autres lignes du même bloc.
+
+[Qui était président des États-Unis en {} ?][-]
+1863|Abraham Lincoln
+1905|Theodore Roosevelt
+1916|Woodrow Wilson
+1936|Franklin D. Roosevelt
+1943|Franklin D. Roosevelt
+1950|Harry Truman
+1956|Dwight Eisenhower
+1962|John F. Kennedy
+1966|Lyndon Johnson
+1971|Richard Nixon
+1975|Gerald Ford
+1978|Jimmy Carter
+1982|Ronald Reagan
+1986|Ronald Reagan
+1991|George Bush père
+1995|Bill Clinton
+1999|Bill Clinton
+2003|George W. Bush
+2006|George W. Bush
+2010|Barack Obama
+2014|Barack Obama
+2018|Donald Trump
+2022|Joe Biden
+
+[Qui était président de la France en {} ?][-]
+1961|Charles de Gaulle
+1966|Charles de Gaulle
+1972|Georges Pompidou
+1977|Valéry Giscard d'Estaing
+1984|François Mitterrand
+1990|François Mitterrand
+1998|Jacques Chirac
+2005|Jacques Chirac
+2010|Nicolas Sarkozy
+2015|François Hollande
+2019|Emmanuel Macron
+2023|Emmanuel Macron
+
+[Qui a été le premier président de ce pays : {} ?][De quel pays {} a-t-il été le premier président ?]
+Cameroun|Ahmadou Ahidjo
+Sénégal|Léopold Sédar Senghor
+Côte d'Ivoire|Félix Houphouët-Boigny
+Ghana|Kwame Nkrumah
+Guinée|Ahmed Sékou Touré
+Mali|Modibo Keïta
+Togo|Sylvanus Olympio
+Gabon|Léon Mba
+Congo-Brazzaville|Fulbert Youlou
+RD Congo|Joseph Kasa-Vubu
+Tanzanie|Julius Nyerere
+Kenya|Jomo Kenyatta
+Zambie|Kenneth Kaunda
+Niger|Hamani Diori
+Mauritanie|Moktar Ould Daddah
+Tunisie|Habib Bourguiba
+Tchad|François Tombalbaye
+Namibie|Sam Nujoma
+Nigeria|Nnamdi Azikiwe
+Angola|Agostinho Neto
+Mozambique|Samora Machel
+République centrafricaine|David Dacko
+Turquie|Mustafa Kemal Atatürk
+Inde|Rajendra Prasad
+
+[Quel pays cette personnalité a-t-elle dirigé : {} ?][Qui a dirigé ce pays : {} ?]
+Winston Churchill|Royaume-Uni
+Margaret Thatcher|Royaume-Uni
+Tony Blair|Royaume-Uni
+Angela Merkel|Allemagne
+Helmut Kohl|Allemagne
+Indira Gandhi|Inde
+Mao Zedong|Chine
+Deng Xiaoping|Chine
+Fidel Castro|Cuba
+Joseph Staline|Union soviétique
+Mikhaïl Gorbatchev|Union soviétique
+Thomas Sankara|Burkina Faso
+Blaise Compaoré|Burkina Faso
+Mouammar Kadhafi|Libye
+Gamal Abdel Nasser|Égypte
+Anouar el-Sadate|Égypte
+Lula|Brésil
+Juan Perón|Argentine
+Augusto Pinochet|Chili
+Salvador Allende|Chili
+Hugo Chávez|Venezuela
+Mobutu Sese Seko|RD Congo
+Hailé Sélassié|Éthiopie
+Hô Chi Minh|Viêt Nam
+Pol Pot|Cambodge
+Francisco Franco|Espagne
+Benito Mussolini|Italie
+Silvio Berlusconi|Italie
+Tito|Yougoslavie
+Nicolae Ceaușescu|Roumanie
+Lech Wałęsa|Pologne
+Jerry Rawlings|Ghana
+Robert Mugabe|Zimbabwe
+Ellen Johnson Sirleaf|Liberia
+Abdoulaye Wade|Sénégal
+Olusegun Obasanjo|Nigeria
+Paul Kagame|Rwanda
+Yoweri Museveni|Ouganda
+Omar Bongo|Gabon
+Justin Trudeau|Canada
+Saddam Hussein|Irak
+Jean-Claude Duvalier|Haïti
+
+[Quel pays a gagné la Coupe du monde de football {} ?][-]
+1930|L'Uruguay
+1934|L'Italie
+1938|L'Italie
+1950|L'Uruguay
+1954|L'Allemagne
+1958|Le Brésil
+1962|Le Brésil
+1966|L'Angleterre
+1970|Le Brésil
+1974|L'Allemagne
+1978|L'Argentine
+1982|L'Italie
+1986|L'Argentine
+1990|L'Allemagne
+1994|Le Brésil
+1998|La France
+2002|Le Brésil
+2006|L'Italie
+2010|L'Espagne
+2014|L'Allemagne
+2018|La France
+2022|L'Argentine
+
+[Quel pays a accueilli la Coupe du monde de football {} ?][-]
+1934|L'Italie
+1938|La France
+1950|Le Brésil
+1954|La Suisse
+1958|La Suède
+1962|Le Chili
+1966|L'Angleterre
+1974|L'Allemagne
+1978|L'Argentine
+1982|L'Espagne
+1986|Le Mexique
+1990|L'Italie
+1994|Les États-Unis
+1998|La France
+2006|L'Allemagne
+2010|L'Afrique du Sud
+2014|Le Brésil
+2018|La Russie
+2022|Le Qatar
+
+[Quel pays a gagné la Coupe d'Afrique des nations, édition {} ?][-]
+1984|Le Cameroun
+1986|L'Égypte
+1988|Le Cameroun
+1990|L'Algérie
+1992|La Côte d'Ivoire
+1994|Le Nigeria
+1996|L'Afrique du Sud
+1998|L'Égypte
+2000|Le Cameroun
+2002|Le Cameroun
+2004|La Tunisie
+2006|L'Égypte
+2008|L'Égypte
+2010|L'Égypte
+2012|La Zambie
+2013|Le Nigeria
+2015|La Côte d'Ivoire
+2017|Le Cameroun
+2019|L'Algérie
+2021|Le Sénégal
+2023|La Côte d'Ivoire
+
+[Quel pays a gagné l'Euro de football {} ?][-]
+1984|La France
+1988|Les Pays-Bas
+1992|Le Danemark
+1996|L'Allemagne
+2000|La France
+2004|La Grèce
+2008|L'Espagne
+2012|L'Espagne
+2016|Le Portugal
+2020|L'Italie
+2024|L'Espagne
+
+[Quelle ville a accueilli les Jeux olympiques d'été {} ?][-]
+1896|Athènes
+1900|Paris
+1912|Stockholm
+1924|Paris
+1928|Amsterdam
+1932|Los Angeles
+1936|Berlin
+1948|Londres
+1952|Helsinki
+1956|Melbourne
+1960|Rome
+1964|Tokyo
+1968|Mexico
+1972|Munich
+1976|Montréal
+1980|Moscou
+1984|Los Angeles
+1988|Séoul
+1992|Barcelone
+1996|Atlanta
+2000|Sydney
+2004|Athènes
+2008|Pékin
+2012|Londres
+2016|Rio de Janeiro
+2020|Tokyo
+2024|Paris
+
+[Qui a reçu le Ballon d'or {} ?][En quelle année {} a-t-il reçu le Ballon d'or ?]
+1995|George Weah
+1998|Zinédine Zidane
+2000|Luís Figo
+2001|Michael Owen
+2003|Pavel Nedvěd
+2004|Andriy Chevtchenko
+2005|Ronaldinho
+2006|Fabio Cannavaro
+2007|Kaká
+2018|Luka Modrić
+2022|Karim Benzema
+2024|Rodri
+
+[Quel sport a rendu célèbre {} ?][Qui est célèbre pour ce sport : {} ?]
+Usain Bolt|L'athlétisme
+Carl Lewis|L'athlétisme
+Eliud Kipchoge|L'athlétisme
+Françoise Mbango|L'athlétisme
+Haile Gebrselassie|L'athlétisme
+Michael Jordan|Le basket
+LeBron James|Le basket
+Stephen Curry|Le basket
+Joel Embiid|Le basket
+Kobe Bryant|Le basket
+Serena Williams|Le tennis
+Roger Federer|Le tennis
+Rafael Nadal|Le tennis
+Novak Djokovic|Le tennis
+Yannick Noah|Le tennis
+Mohamed Ali|La boxe
+Mike Tyson|La boxe
+Floyd Mayweather|La boxe
+Michael Phelps|La natation
+Laure Manaudou|La natation
+Léon Marchand|La natation
+Tiger Woods|Le golf
+Lewis Hamilton|La Formule 1
+Michael Schumacher|La Formule 1
+Ayrton Senna|La Formule 1
+Simone Biles|La gymnastique
+Nadia Comăneci|La gymnastique
+Teddy Riner|Le judo
+Garry Kasparov|Les échecs
+Magnus Carlsen|Les échecs
+Eddy Merckx|Le cyclisme
+Jonah Lomu|Le rugby
+Antoine Dupont|Le rugby
+Tony Hawk|Le skateboard
+
+[Pour quelle équipe nationale ce footballeur a-t-il joué : {} ?][Quel footballeur a joué pour cette équipe nationale : {} ?]
+Roger Milla|Le Cameroun
+Samuel Eto'o|Le Cameroun
+Thomas N'Kono|Le Cameroun
+Rigobert Song|Le Cameroun
+Didier Drogba|La Côte d'Ivoire
+Yaya Touré|La Côte d'Ivoire
+Sadio Mané|Le Sénégal
+El-Hadji Diouf|Le Sénégal
+Mohamed Salah|L'Égypte
+Jay-Jay Okocha|Le Nigeria
+Nwankwo Kanu|Le Nigeria
+Abedi Pelé|Le Ghana
+Michael Essien|Le Ghana
+Emmanuel Adebayor|Le Togo
+Pierre-Emerick Aubameyang|Le Gabon
+Riyad Mahrez|L'Algérie
+Achraf Hakimi|Le Maroc
+Pelé|Le Brésil
+Neymar|Le Brésil
+Diego Maradona|L'Argentine
+Lionel Messi|L'Argentine
+Cristiano Ronaldo|Le Portugal
+Eusébio|Le Portugal
+Johan Cruyff|Les Pays-Bas
+Kylian Mbappé|La France
+Thierry Henry|La France
+Michel Platini|La France
+David Beckham|L'Angleterre
+Andrés Iniesta|L'Espagne
+Robert Lewandowski|La Pologne
+Zlatan Ibrahimović|La Suède
+Erling Haaland|La Norvège
+Gianluigi Buffon|L'Italie
+Franz Beckenbauer|L'Allemagne
+Kevin De Bruyne|La Belgique
+
+[Qui a écrit « {} » ?][Laquelle de ces œuvres est de {} ?]
+Notre-Dame de Paris|Victor Hugo
+Les Contemplations|Victor Hugo
+Germinal|Émile Zola
+L'Assommoir|Émile Zola
+Le Père Goriot|Honoré de Balzac
+Madame Bovary|Gustave Flaubert
+Le Rouge et le Noir|Stendhal
+Les Trois Mousquetaires|Alexandre Dumas
+Le Comte de Monte-Cristo|Alexandre Dumas
+Le Tour du monde en 80 jours|Jules Verne
+Voyage au centre de la Terre|Jules Verne
+Le Malade imaginaire|Molière
+L'Avare|Molière
+Tartuffe|Molière
+Le Bourgeois gentilhomme|Molière
+Le Cid|Pierre Corneille
+Phèdre|Jean Racine
+Andromaque|Jean Racine
+Candide|Voltaire
+Du contrat social|Jean-Jacques Rousseau
+Les Fables, dont Le Corbeau et le Renard|Jean de La Fontaine
+Les Fleurs du mal|Charles Baudelaire
+L'Étranger|Albert Camus
+La Peste|Albert Camus
+Huis clos|Jean-Paul Sartre
+Le Deuxième Sexe|Simone de Beauvoir
+La Gloire de mon père|Marcel Pagnol
+À la recherche du temps perdu|Marcel Proust
+Hamlet|William Shakespeare
+Macbeth|William Shakespeare
+Othello|William Shakespeare
+Oliver Twist|Charles Dickens
+Orgueil et Préjugés|Jane Austen
+1984|George Orwell
+La Ferme des animaux|George Orwell
+Harry Potter|J. K. Rowling
+Le Seigneur des anneaux|J. R. R. Tolkien
+Alice au pays des merveilles|Lewis Carroll
+Frankenstein|Mary Shelley
+Dracula|Bram Stoker
+Robinson Crusoé|Daniel Defoe
+Les Voyages de Gulliver|Jonathan Swift
+L'Île au trésor|Robert Louis Stevenson
+Le Livre de la jungle|Rudyard Kipling
+Mort sur le Nil|Agatha Christie
+Le Crime de l'Orient-Express|Agatha Christie
+Les Aventures de Tom Sawyer|Mark Twain
+Le Vieil Homme et la Mer|Ernest Hemingway
+Moby Dick|Herman Melville
+Da Vinci Code|Dan Brown
+L'Alchimiste|Paulo Coelho
+Cent ans de solitude|Gabriel García Márquez
+Don Quichotte|Miguel de Cervantes
+La Divine Comédie|Dante
+Le Prince, traité de politique|Machiavel
+Faust|Goethe
+La Métamorphose|Franz Kafka
+Guerre et Paix|Léon Tolstoï
+Anna Karénine|Léon Tolstoï
+Crime et Châtiment|Fiodor Dostoïevski
+L'Odyssée|Homère
+L'Iliade|Homère
+La Petite Sirène|Hans Christian Andersen
+Le Vilain Petit Canard|Hans Christian Andersen
+Le Petit Poucet|Charles Perrault
+Le Chat botté|Charles Perrault
+L'Aventure ambiguë|Cheikh Hamidou Kane
+L'Enfant noir|Camara Laye
+Le Vieux Nègre et la Médaille|Ferdinand Oyono
+Ville cruelle|Mongo Beti
+Le Pauvre Christ de Bomba|Mongo Beti
+Les Soleils des indépendances|Ahmadou Kourouma
+Allah n'est pas obligé|Ahmadou Kourouma
+Cahier d'un retour au pays natal|Aimé Césaire
+Peau noire, masques blancs|Frantz Fanon
+Chants d'ombre|Léopold Sédar Senghor
+Le Docker noir|Ousmane Sembène
+Les Bouts de bois de Dieu|Ousmane Sembène
+Americanah|Chimamanda Ngozi Adichie
+L'Hibiscus pourpre|Chimamanda Ngozi Adichie
+Verre cassé|Alain Mabanckou
+Trois femmes puissantes|Marie NDiaye
+Un long chemin vers la liberté|Nelson Mandela
+
+[Quel artiste a créé cette œuvre : {} ?][Laquelle de ces œuvres est de {} ?]
+La Cène|Léonard de Vinci
+L'Homme de Vitruve|Léonard de Vinci
+Le David de Florence, en marbre|Michel-Ange
+La Création d'Adam|Michel-Ange
+La Naissance de Vénus|Sandro Botticelli
+Le Penseur|Auguste Rodin
+Le Baiser, sculpture|Auguste Rodin
+Les Tournesols|Vincent van Gogh
+La Chambre à coucher à Arles|Vincent van Gogh
+Les Nymphéas|Claude Monet
+Impression, soleil levant|Claude Monet
+Les Demoiselles d'Avignon|Pablo Picasso
+Le Cri|Edvard Munch
+La Jeune Fille à la perle|Johannes Vermeer
+La Ronde de nuit|Rembrandt
+La Liberté guidant le peuple|Eugène Delacroix
+Le Radeau de la Méduse|Théodore Géricault
+Les montres molles de La Persistance de la mémoire|Salvador Dalí
+Le Baiser, tableau doré|Gustav Klimt
+Le Déjeuner sur l'herbe|Édouard Manet
+Le Bal du moulin de la Galette|Auguste Renoir
+Les boîtes de soupe Campbell|Andy Warhol
+La Trahison des images, « Ceci n'est pas une pipe »|René Magritte
+L'École d'Athènes|Raphaël
+La Grande Vague de Kanagawa|Hokusai
+Les Deux Fridas|Frida Kahlo
+Le Sacre de Napoléon|Jacques-Louis David
+La Petite Fille au ballon|Banksy
+
+[Quel compositeur a écrit {} ?][Laquelle de ces œuvres est de {} ?]
+la Lettre à Élise|Beethoven
+l'Hymne à la joie|Beethoven
+La Flûte enchantée|Mozart
+la Petite Musique de nuit|Mozart
+Les Quatre Saisons|Vivaldi
+Le Lac des cygnes|Tchaïkovski
+Casse-Noisette|Tchaïkovski
+le Boléro|Ravel
+l'opéra Carmen|Bizet
+La Traviata|Verdi
+Aïda|Verdi
+Le Barbier de Séville, l'opéra|Rossini
+Le Beau Danube bleu|Johann Strauss fils
+la Toccata et fugue en ré mineur|Bach
+La Chevauchée des Walkyries|Wagner
+Le Carnaval des animaux|Saint-Saëns
+le Clair de lune de la Suite bergamasque|Debussy
+le Messie et son Alléluia|Haendel
+
+[Qui chante « {} » ?][Laquelle de ces chansons est de {} ?]
+Thriller|Michael Jackson
+Billie Jean|Michael Jackson
+No Woman, No Cry|Bob Marley
+Redemption Song|Bob Marley
+Imagine|John Lennon
+Bohemian Rhapsody|Queen
+We Are the Champions|Queen
+Yesterday|Les Beatles
+Hotel California|Eagles
+Dancing Queen|ABBA
+Waka Waka|Shakira
+Hello, sortie en 2015|Adele
+Someone Like You|Adele
+Umbrella|Rihanna
+Halo|Beyoncé
+Rolling in the Deep|Adele
+Shape of You|Ed Sheeran
+Happy, tube de 2013|Pharrell Williams
+Respect, version de 1967|Aretha Franklin
+I Will Always Love You, version du film Bodyguard|Whitney Houston
+Like a Virgin|Madonna
+Purple Rain|Prince
+Papaoutai|Stromae
+Alors on danse|Stromae
+Non, je ne regrette rien|Édith Piaf
+La Vie en rose|Édith Piaf
+Ne me quitte pas|Jacques Brel
+La Bohème|Charles Aznavour
+Formidable, sortie en 2013|Stromae
+7 Seconds, avec Neneh Cherry|Youssou N'Dour
+Premier Gaou|Magic System
+Pata Pata|Miriam Makeba
+Yéké Yéké|Mory Kanté
+Sweet Mother|Prince Nico Mbarga
+Calm Down|Rema
+Essence|Wizkid
+Last Last|Burna Boy
+Jerusalema|Master KG
+Coller la petite|Franko
+Asimbonanga|Johnny Clegg
+
+[De quel pays vient cet artiste ou ce groupe : {} ?][Quel artiste vient de ce pays : {} ?]
+Fela Kuti|Le Nigeria
+Davido|Le Nigeria
+Youssou N'Dour|Le Sénégal
+Salif Keïta|Le Mali
+Oumou Sangaré|Le Mali
+Alpha Blondy|La Côte d'Ivoire
+Tiken Jah Fakoly|La Côte d'Ivoire
+Angélique Kidjo|Le Bénin
+Cesária Évora|Le Cap-Vert
+Papa Wemba|La RD Congo
+Koffi Olomidé|La RD Congo
+Fally Ipupa|La RD Congo
+Miriam Makeba|L'Afrique du Sud
+Richard Bona|Le Cameroun
+Locko|Le Cameroun
+Charlotte Dipanda|Le Cameroun
+Khaled|L'Algérie
+Oum Kalthoum|L'Égypte
+Bob Marley|La Jamaïque
+Sean Paul|La Jamaïque
+Rihanna|La Barbade
+Shakira|La Colombie
+Céline Dion|Le Canada
+Drake|Le Canada
+Justin Bieber|Le Canada
+ABBA|La Suède
+Stromae|La Belgique
+Les Beatles|Le Royaume-Uni
+U2|L'Irlande
+AC/DC|L'Australie
+BTS|La Corée du Sud
+Psy|La Corée du Sud
+Daft Punk|La France
+Luciano Pavarotti|L'Italie
+Rammstein|L'Allemagne
+
+[Qui a réalisé le film {} ?][Lequel de ces films est de {} ?]
+Titanic|James Cameron
+Avatar|James Cameron
+Terminator|James Cameron
+Jurassic Park|Steven Spielberg
+E.T., l'extra-terrestre|Steven Spielberg
+Les Dents de la mer|Steven Spielberg
+La Liste de Schindler|Steven Spielberg
+Pulp Fiction|Quentin Tarantino
+Kill Bill|Quentin Tarantino
+Django Unchained|Quentin Tarantino
+Inception|Christopher Nolan
+Interstellar|Christopher Nolan
+Oppenheimer|Christopher Nolan
+The Dark Knight|Christopher Nolan
+Psychose|Alfred Hitchcock
+Les Oiseaux|Alfred Hitchcock
+2001, l'Odyssée de l'espace|Stanley Kubrick
+Shining|Stanley Kubrick
+Le Parrain|Francis Ford Coppola
+Les Temps modernes|Charlie Chaplin
+Le Dictateur|Charlie Chaplin
+Gladiator|Ridley Scott
+Alien, le huitième passager|Ridley Scott
+Le Cinquième Élément|Luc Besson
+Léon|Luc Besson
+Le Fabuleux Destin d'Amélie Poulain|Jean-Pierre Jeunet
+Black Panther|Ryan Coogler
+Get Out|Jordan Peele
+Forrest Gump|Robert Zemeckis
+Retour vers le futur|Robert Zemeckis
+Le Voyage de Chihiro|Hayao Miyazaki
+Parasite|Bong Joon-ho
+Taxi Driver|Martin Scorsese
+Les Affranchis|Martin Scorsese
+
+[À qui doit-on {} ?][Que doit-on à {} ?]
+la théorie de la gravitation universelle|Isaac Newton
+le vaccin contre la rage|Louis Pasteur
+le premier vaccin, contre la variole|Edward Jenner
+la découverte du radium|Pierre et Marie Curie
+la découverte des rayons X|Wilhelm Röntgen
+la découverte du bacille de la tuberculose|Robert Koch
+le brevet du téléphone en 1876|Alexander Graham Bell
+le phonographe|Thomas Edison
+la machine à vapeur améliorée au XVIIIe siècle|James Watt
+la dynamite|Alfred Nobel
+le premier vol motorisé, en 1903|Les frères Wright
+la première projection publique de cinéma payante, en 1895|Les frères Lumière
+la première montgolfière|Les frères Montgolfier
+l'écriture tactile pour aveugles|Louis Braille
+la classification périodique des éléments|Dmitri Mendeleïev
+les lois de l'hérédité, étudiées sur des petits pois|Gregor Mendel
+l'idée que la Terre tourne autour du Soleil, publiée en 1543|Nicolas Copernic
+la pile électrique|Alessandro Volta
+la fondation de la Croix-Rouge|Henri Dunant
+la psychanalyse|Sigmund Freud
+la tour de fer de l'Exposition universelle de 1889|Gustave Eiffel
+la première greffe du cœur humain, en 1967|Christiaan Barnard
+le premier programme informatique publié, au XIXe siècle|Ada Lovelace
+la célèbre poussée « Eurêka ! »|Archimède
+le théorème sur le carré de l'hypoténuse|Pythagore
+le premier iPhone, présenté en 2007|Steve Jobs
+la voiture à essence brevetée en 1886|Carl Benz
+le travail à la chaîne pour l'automobile|Henry Ford
+le paratonnerre|Benjamin Franklin
+la machine à calculer « Pascaline »|Blaise Pascal
+le code fait de points et de traits|Samuel Morse
+la découverte du virus du sida en 1983, avec Luc Montagnier|Françoise Barré-Sinoussi
+
+[Quel est le symbole chimique de cet élément : {} ?][Quel élément chimique a pour symbole {} ?]
+Le fer|Fe
+L'argent|Ag
+Le cuivre|Cu
+Le plomb|Pb
+Le zinc|Zn
+Le sodium|Na
+Le potassium|K
+Le calcium|Ca
+Le magnésium|Mg
+L'aluminium|Al
+Le carbone|C
+L'oxygène|O
+L'azote|N
+L'hydrogène|H
+L'hélium|He
+Le chlore|Cl
+Le soufre|S
+Le phosphore|P
+L'iode|I
+Le mercure|Hg
+L'étain|Sn
+Le nickel|Ni
+Le platine|Pt
+L'uranium|U
+Le silicium|Si
+Le néon|Ne
+Le fluor|F
+Le titane|Ti
+Le cobalt|Co
+Le lithium|Li
+
+[Dans quelle ville se trouve {} ?][Que peut-on visiter dans cette ville : {} ?]
+la tour Eiffel|Paris
+l'Arc de triomphe de l'Étoile|Paris
+la basilique du Sacré-Cœur|Paris
+Big Ben|Londres
+Buckingham Palace|Londres
+le British Museum|Londres
+le Colisée|Rome
+la fontaine de Trevi|Rome
+la Sagrada Família|Barcelone
+le parc Güell|Barcelone
+la porte de Brandebourg|Berlin
+le Parthénon|Athènes
+la place Rouge|Moscou
+la basilique Sainte-Sophie|Istanbul
+la Mosquée bleue|Istanbul
+la statue de la Liberté|New York
+l'Empire State Building|New York
+Central Park|New York
+le pont du Golden Gate|San Francisco
+la Maison-Blanche|Washington
+le panneau Hollywood|Los Angeles
+le Christ rédempteur du Corcovado|Rio de Janeiro
+la tour Burj Khalifa|Dubaï
+l'Opéra en forme de voiles|Sydney
+la Cité interdite|Pékin
+la place Tian'anmen|Pékin
+le pont des Soupirs|Venise
+la place Saint-Marc|Venise
+la Petite Sirène en bronze|Copenhague
+l'Atomium|Bruxelles
+le Manneken-Pis|Bruxelles
+le pont Charles|Prague
+le musée du Prado|Madrid
+la grande coupole de Brunelleschi|Florence
+la mosquée al-Azhar|Le Caire
+le Monument de la Renaissance africaine|Dakar
+la mosquée Hassan-II|Casablanca
+la place Jemaa el-Fna|Marrakech
+la basilique Notre-Dame de la Paix|Yamoussoukro
+le monument de la Réunification|Yaoundé
+la tour CN|Toronto
+la tour de Belém|Lisbonne
+le palais du Belvédère et l'Opéra d'État|Vienne
+la Space Needle|Seattle
+le jet d'eau géant sur le lac|Genève
+le Vieux-Port et Notre-Dame de la Garde|Marseille
+le Capitole et la Cité de l'espace|Toulouse
+
+[Dans quel pays se trouve {} ?][Que trouve-t-on dans ce pays : {} ?]
+la Grande Muraille|La Chine
+l'armée de terre cuite de Xi'an|La Chine
+la pyramide de Khéops|L'Égypte
+le temple d'Abou Simbel|L'Égypte
+la tour de Pise|L'Italie
+le mont Fuji|Le Japon
+la pyramide maya de Chichén Itzá|Le Mexique
+Stonehenge|Le Royaume-Uni
+l'Alhambra de Grenade|L'Espagne
+le Grand Canyon|Les États-Unis
+le parc de Yellowstone|Les États-Unis
+la Grande Barrière de corail|L'Australie
+le rocher Uluru|L'Australie
+le delta de l'Okavango|Le Botswana
+le parc du Serengeti|La Tanzanie
+le cratère du Ngorongoro|La Tanzanie
+le parc Kruger|L'Afrique du Sud
+la montagne de la Table|L'Afrique du Sud
+l'île de Gorée|Le Sénégal
+les palais royaux d'Abomey|Le Bénin
+la grande mosquée de Djenné|Le Mali
+les falaises de Bandiagara|Le Mali
+le parc de Waza|Le Cameroun
+les chutes de la Lobé|Le Cameroun
+la baie d'Halong|Le Viêt Nam
+les temples de Bagan|La Birmanie
+le temple de Borobudur|L'Indonésie
+l'île de Bali|L'Indonésie
+l'île de Pâques et ses statues|Le Chili
+le désert d'Atacama|Le Chili
+le salar d'Uyuni|La Bolivie
+les lignes de Nazca|Le Pérou
+le château de Neuschwanstein|L'Allemagne
+le mont Saint-Michel|La France
+le château de Versailles|La France
+le palais de Persépolis|L'Iran
+La Mecque|L'Arabie saoudite
+l'avenue des Baobabs|Madagascar
+les îles Galápagos|L'Équateur
+le lac Baïkal|La Russie
+le musée de l'Ermitage|La Russie
+la Cappadoce|La Turquie
+les chutes du Niagara, côté Ontario|Le Canada
+le glacier Perito Moreno|L'Argentine
+la médina de Fès|Le Maroc
+les ruines de Carthage|La Tunisie
+le site du Grand Zimbabwe|Le Zimbabwe
+le lac Retba, ou lac Rose|Le Sénégal
+
+[Quel fleuve ou quelle rivière traverse cette ville : {} ?][-]
+Londres|La Tamise
+Rome|Le Tibre
+Lyon|Le Rhône
+Bordeaux|La Garonne
+Nantes|La Loire
+Bagdad|Le Tigre
+Khartoum|Le Nil
+Bamako|Le Niger
+Niamey|Le Niger
+Kinshasa|Le Congo
+Brazzaville|Le Congo
+Cologne|Le Rhin
+Varsovie|La Vistule
+Lisbonne|Le Tage
+Dresde|L'Elbe
+Édéa|La Sanaga
+Garoua|La Bénoué
+Vienne|Le Danube
+La Nouvelle-Orléans|Le Mississippi
+Montréal|Le Saint-Laurent
+Shanghai|Le Huangpu
+
+[En quelle année a eu lieu cet événement : {} ?][Que s'est-il passé en {} ?]
+le couronnement de Charlemagne comme empereur|800
+la bataille d'Hastings|1066
+la prise de Constantinople par les Ottomans|1453
+la bataille de Marignan|1515
+l'indépendance des États-Unis|1776
+le sacre de Napoléon|1804
+la bataille de Waterloo|1815
+l'indépendance d'Haïti|1804
+l'abolition définitive de l'esclavage dans les colonies françaises|1848
+l'ouverture du canal de Suez|1869
+la conférence de Berlin sur le partage de l'Afrique|1884
+l'inauguration de la tour Eiffel|1889
+les premiers Jeux olympiques modernes|1896
+le naufrage du Titanic|1912
+la révolution russe|1917
+la fin de la Première Guerre mondiale|1918
+le krach boursier de Wall Street|1929
+l'arrivée d'Hitler au pouvoir|1933
+le début de la Seconde Guerre mondiale|1939
+l'attaque de Pearl Harbor|1941
+le débarquement de Normandie|1944
+l'indépendance de l'Inde|1947
+la Déclaration universelle des droits de l'homme|1948
+la crise du canal de Suez|1956
+l'indépendance du Ghana|1957
+l'indépendance du Cameroun français|1960
+la construction du mur de Berlin|1961
+la réunification du Cameroun|1961
+l'indépendance de l'Algérie|1962
+l'assassinat du président Kennedy|1963
+l'assassinat de Martin Luther King|1968
+le premier choc pétrolier|1973
+la chute de Saïgon|1975
+la révolution iranienne|1979
+la catastrophe de Tchernobyl|1986
+l'assassinat de Thomas Sankara|1987
+la libération de Nelson Mandela|1990
+la fin de l'Union soviétique|1991
+le génocide des Tutsi au Rwanda|1994
+la naissance de Dolly, la brebis clonée|1996
+la mort de la princesse Diana|1997
+les attentats du 11 septembre|2001
+l'arrivée des pièces et billets en euros|2002
+le grand tsunami de l'océan Indien|2004
+l'ouverture de YouTube au public|2005
+l'élection de Barack Obama à la Maison-Blanche|2008
+le grand séisme d'Haïti|2010
+la catastrophe de Fukushima|2011
+le vote des Britanniques pour le Brexit|2016
+l'incendie de Notre-Dame de Paris|2019
+le premier confinement mondial du Covid-19|2020
+
+[En quelle année ce pays est-il devenu indépendant : {} ?][-]
+Le Sénégal|1960
+Le Gabon|1960
+Le Mali|1960
+La Côte d'Ivoire|1960
+Le Nigeria|1960
+Le Tchad|1960
+La Tunisie|1956
+Le Maroc|1956
+La Guinée|1958
+Le Kenya|1963
+Le Rwanda|1962
+L'Ouganda|1962
+L'Angola|1975
+Le Mozambique|1975
+Le Zimbabwe|1980
+La Namibie|1990
+L'Érythrée|1993
+Le Soudan du Sud|2011
+Djibouti|1977
+Le Brésil|1822
+La Libye|1951
+La Jamaïque|1962
+
+[Comment s'appelle le petit de cet animal : {} ?][De quel animal est-ce le petit : {} ?]
+la vache|le veau
+la jument|le poulain
+la brebis|l'agneau
+la chèvre|le chevreau
+la truie|le porcelet
+la poule|le poussin
+la chienne|le chiot
+la chatte|le chaton
+la lionne|le lionceau
+l'éléphant|l'éléphanteau
+l'ours|l'ourson
+le loup|le louveteau
+le renard|le renardeau
+le cerf|le faon
+l'aigle|l'aiglon
+la grenouille|le têtard
+la cane|le caneton
+le lapin|le lapereau
+l'âne|l'ânon
+la girafe|le girafon
+la baleine|le baleineau
+le papillon|la chenille
+le sanglier|le marcassin
+l'oie|l'oison
+
+[Quel est le cri de cet animal : {} ?][Quel animal fait ce bruit : il {} ?]
+le lion|rugit
+le cheval|hennit
+l'éléphant|barrit
+le mouton|bêle
+la vache|meugle
+le chat|miaule
+le chien|aboie
+le loup|hurle
+la grenouille|coasse
+le corbeau|croasse
+l'âne|brait
+le cochon|grouine
+le pigeon|roucoule
+le canard|cancane
+le dindon|glougloute
+le serpent|siffle
+l'abeille|bourdonne
+la poule|caquette
+le cerf|brame
+l'hirondelle|gazouille
+
+[Comment appelle-t-on la femelle de cet animal : {} ?][-]
+le cheval|la jument
+le cerf|la biche
+le cochon|la truie
+le mouton|la brebis
+le bouc|la chèvre
+le singe|la guenon
+le lièvre|la hase
+le sanglier|la laie
+le canard|la cane
+le jars|l'oie
+le lapin|la lapine
+le coq|la poule
+
+[Qu'étudie cette science : {} ?][Quelle science étudie {} ?]
+la géologie|la Terre et ses roches
+l'astronomie|les astres et l'Univers
+la botanique|les plantes
+la zoologie|les animaux
+l'entomologie|les insectes
+l'ornithologie|les oiseaux
+la cardiologie|le cœur
+la dermatologie|la peau
+l'ophtalmologie|les yeux
+la neurologie|le système nerveux
+la pédiatrie|la santé des enfants
+la gériatrie|la santé des personnes âgées
+la météorologie|le temps qu'il fait
+la sismologie|les tremblements de terre
+la volcanologie|les volcans
+la paléontologie|les fossiles
+l'archéologie|les vestiges des civilisations
+la linguistique|les langues
+la sociologie|les sociétés humaines
+la psychologie|l'esprit et le comportement
+la toxicologie|les poisons
+la virologie|les virus
+la mycologie|les champignons
+l'hydrologie|l'eau
+la génétique|les gènes et l'hérédité
+la théologie|les religions et Dieu
+la graphologie|l'écriture d'une personne
+l'œnologie|le vin
+la démographie|les populations
+la criminologie|les crimes
+
+[De quoi a peur une personne atteinte de cette phobie : {} ?][Comment appelle-t-on la peur {} ?]
+l'arachnophobie|des araignées
+la claustrophobie|des espaces fermés
+l'agoraphobie|de la foule et des lieux publics
+l'acrophobie|du vide et de la hauteur
+l'aquaphobie|de l'eau
+la xénophobie|des étrangers
+l'ophiophobie|des serpents
+la coulrophobie|des clowns
+la nomophobie|d'être privé de son téléphone
+la nyctophobie|du noir
+la cynophobie|des chiens
+
+[Que mesure cet appareil : {} ?][Avec quel appareil mesure-t-on {} ?]
+le thermomètre|la température
+l'anémomètre|la vitesse du vent
+l'hygromètre|l'humidité de l'air
+le chronomètre|une durée courte
+le tensiomètre|la pression du sang
+l'altimètre|l'altitude
+le podomètre|le nombre de pas
+le voltmètre|la tension électrique
+le sismographe|les secousses du sol
+le pluviomètre|la quantité de pluie
+le sonomètre|le niveau du bruit
+la balance|la masse
+le compteur Geiger|la radioactivité
+le rapporteur|un angle
+
+[Que mesure-t-on avec cette unité : {} ?][Quelle est l'unité de {} ?]
+le watt|la puissance
+le newton|la force
+le joule|l'énergie
+l'ampère|l'intensité du courant
+le volt|la tension électrique
+le hertz|la fréquence
+l'ohm|la résistance électrique
+le pascal|la pression
+le décibel|l'intensité sonore
+le carat|la masse des diamants
+
+[De quoi ce dieu grec est-il le dieu : {} ?][Quel dieu ou quelle déesse grecque représente {} ?]
+Zeus|le ciel et la foudre
+Poséidon|la mer
+Hadès|les Enfers
+Arès|la guerre
+Aphrodite|l'amour et la beauté
+Athéna|la sagesse
+Artémis|la chasse
+Apollon|la lumière et les arts
+Dionysos|le vin et la fête
+Hermès|le commerce et les voyageurs
+Héphaïstos|le feu et la forge
+Déméter|les moissons
+Éole|les vents
+Morphée|les rêves
+Hypnos|le sommeil
+
+[Quel est le nom romain de ce dieu grec : {} ?][Quel est le nom grec de ce dieu romain : {} ?]
+Zeus|Jupiter
+Poséidon|Neptune
+Arès|Mars
+Aphrodite|Vénus
+Hermès|Mercure
+Athéna|Minerve
+Artémis|Diane
+Dionysos|Bacchus
+Héra|Junon
+Hadès|Pluton
+Héphaïstos|Vulcain
+Déméter|Cérès
+
+[Qui est ce personnage de la mythologie ou des légendes : {} ?][Quel personnage légendaire est décrit ainsi : {} ?]
+Hercule|le héros aux douze travaux
+Icare|celui qui a volé trop près du soleil
+Achille|le guerrier au talon fragile
+Ulysse|le voyageur du retour vers Ithaque
+Méduse|la femme aux cheveux de serpents
+Narcisse|celui qui est tombé amoureux de son reflet
+Pandore|la femme qui a ouvert une boîte interdite
+Sisyphe|l'homme condamné à pousser un rocher
+Prométhée|celui qui a volé le feu aux dieux
+Le Minotaure|le monstre du labyrinthe
+Pégase|le cheval ailé
+Le Cyclope|le géant à un seul œil
+Thor|le dieu nordique au marteau
+Anubis|le dieu égyptien à tête de chacal
+Rê|le dieu égyptien du soleil
+Romulus|le fondateur légendaire de Rome
+Le roi Arthur|le chef des chevaliers de la Table ronde
+
+[De quel pays ce plat ou cette boisson est-il typique : {} ?][Quel plat ou quelle boisson est typique de ce pays : {} ?]
+la pizza napolitaine|L'Italie
+le tiramisu|L'Italie
+les sushis|Le Japon
+les ramen|Le Japon
+la paella|L'Espagne
+le gaspacho|L'Espagne
+les tacos|Le Mexique
+le guacamole|Le Mexique
+le ndolè|Le Cameroun
+l'eru|Le Cameroun
+l'attiéké|La Côte d'Ivoire
+le garba|La Côte d'Ivoire
+le thiéboudiène|Le Sénégal
+l'injera|L'Éthiopie
+la feijoada|Le Brésil
+la caïpirinha|Le Brésil
+le ceviche|Le Pérou
+le goulash|La Hongrie
+la moussaka|La Grèce
+le tzatziki|La Grèce
+le fish and chips|Le Royaume-Uni
+le bœuf bourguignon|La France
+la ratatouille|La France
+la fondue au fromage|La Suisse
+les moules-frites|La Belgique
+le kimchi|La Corée du Sud
+le phở|Le Viêt Nam
+le pad thaï|La Thaïlande
+le canard laqué|La Chine
+le bortsch|L'Ukraine
+la poutine|Le Canada
+le biryani|L'Inde
+le koshari|L'Égypte
+les pierogi|La Pologne
+les pastéis de nata|Le Portugal
+le bretzel|L'Allemagne
+le hamburger moderne|Les États-Unis
+le tajine|Le Maroc
+
+[De quel pays vient cette danse ou cette musique : {} ?][Quelle danse ou musique vient de ce pays : {} ?]
+le tango|L'Argentine
+la samba|Le Brésil
+la bossa-nova|Le Brésil
+le flamenco|L'Espagne
+le bikutsi|Le Cameroun
+le bend-skin|Le Cameroun
+le coupé-décalé|La Côte d'Ivoire
+le zouglou|La Côte d'Ivoire
+le mbalax|Le Sénégal
+le ndombolo|La RD Congo
+l'amapiano|L'Afrique du Sud
+le fado|Le Portugal
+le raï|L'Algérie
+la K-pop|La Corée du Sud
+le jazz|Les États-Unis
+le mariachi|Le Mexique
+le mambo|Cuba
+le sirtaki|La Grèce
+le ska|La Jamaïque
+le merengue|La République dominicaine
+le highlife|Le Ghana
+
+[De quel pays vient cette marque : {} ?][Quelle marque vient de ce pays : {} ?]
+Toyota|Le Japon
+Sony|Le Japon
+Nintendo|Le Japon
+Samsung|La Corée du Sud
+Hyundai|La Corée du Sud
+LG|La Corée du Sud
+Huawei|La Chine
+TikTok|La Chine
+Tecno|La Chine
+Xiaomi|La Chine
+Volkswagen|L'Allemagne
+BMW|L'Allemagne
+Adidas|L'Allemagne
+Puma|L'Allemagne
+Siemens|L'Allemagne
+Ikea|La Suède
+Volvo|La Suède
+Spotify|La Suède
+Nokia|La Finlande
+Lego|Le Danemark
+Ferrari|L'Italie
+Gucci|L'Italie
+Nutella|L'Italie
+Renault|La France
+Michelin|La France
+L'Oréal|La France
+Nestlé|La Suisse
+Rolex|La Suisse
+Zara|L'Espagne
+Nike|Les États-Unis
+Coca-Cola|Les États-Unis
+Apple|Les États-Unis
+Tesla|Les États-Unis
+Heineken|Les Pays-Bas
+Philips|Les Pays-Bas
+Red Bull|L'Autriche
+Rolls-Royce|Le Royaume-Uni
+Land Rover|Le Royaume-Uni
+Tata|L'Inde
+MTN|L'Afrique du Sud
+Dacia|La Roumanie
+Emirates|Les Émirats arabes unis
+
+[Qui a fondé ou cofondé {} ?][Quelle entreprise a été fondée ou cofondée par {} ?]
+Microsoft|Bill Gates
+Facebook|Mark Zuckerberg
+Amazon|Jeff Bezos
+Google|Larry Page
+SpaceX|Elon Musk
+Alibaba|Jack Ma
+Ikea|Ingvar Kamprad
+Netflix|Reed Hastings
+Telegram|Pavel Dourov
+Virgin|Richard Branson
+Walmart|Sam Walton
+Samsung|Lee Byung-chul
+Chanel|Coco Chanel
+Dell|Michael Dell
+
+[Que signifie le sigle {} ?][Quel est le sigle de : {} ?]
+ONU|Organisation des Nations unies
+OMS|Organisation mondiale de la santé
+OMC|Organisation mondiale du commerce
+FMI|Fonds monétaire international
+OTAN|Organisation du traité de l'Atlantique nord
+CEMAC|Communauté économique et monétaire de l'Afrique centrale
+CEDEAO|Communauté économique des États de l'Afrique de l'Ouest
+CAF|Confédération africaine de football
+CIO|Comité international olympique
+OPEP|Organisation des pays exportateurs de pétrole
+ADN|Acide désoxyribonucléique
+GPS|Système mondial de positionnement
+TVA|Taxe sur la valeur ajoutée
+PIB|Produit intérieur brut
+SMS|Service de messages courts
+USB|Bus universel en série
+IRM|Imagerie par résonance magnétique
+TGV|Train à grande vitesse
+OVNI|Objet volant non identifié
+SIDA|Syndrome d'immunodéficience acquise
+PDG|Président-directeur général
+CV|Curriculum vitæ
+QI|Quotient intellectuel
+IA|Intelligence artificielle
+HTML|Langage de balisage hypertexte
+RAM|Mémoire vive d'un ordinateur
+UV|Rayons ultraviolets
+ONG|Organisation non gouvernementale
+
+[Quel est le chef-lieu de cette région du Cameroun : {} ?][De quelle région du Cameroun cette ville est-elle le chef-lieu : {} ?]
+l'Adamaoua|Ngaoundéré
+l'Est|Bertoua
+l'Extrême-Nord|Maroua
+le Littoral|Douala
+le Nord|Garoua
+le Nord-Ouest|Bamenda
+l'Ouest|Bafoussam
+le Sud|Ebolowa
+le Sud-Ouest|Buea
+le Centre|Yaoundé
+
+[Dans quelle religion ou tradition trouve-t-on {} ?][Lequel de ces éléments appartient à cette religion : {} ?]
+le ramadan|L'islam
+la Torah|Le judaïsme
+la fête de Hanoucca|Le judaïsme
+la fête de Diwali|L'hindouisme
+le dieu Ganesh|L'hindouisme
+la fête de Pâques et la résurrection|Le christianisme
+la communion|Le christianisme
+la statue de Bouddha|Le bouddhisme
+le Bouddha couché dans un temple|Le bouddhisme
+la prière du vendredi à la mosquée|L'islam
+le shabbat|Le judaïsme
+
+[Quel est le métier de la personne qui {} ?][Que fait {} ?]
+répare les chaussures|le cordonnier
+fabrique des meubles en bois|l'ébéniste
+soigne les animaux|le vétérinaire
+vend des fleurs|le fleuriste
+élève des abeilles|l'apiculteur
+travaille le fer rouge sur une enclume|le forgeron
+dessine les plans des maisons|l'architecte
+juge les procès|le magistrat
+rédige les actes de vente d'une maison|le notaire
+fabrique des vitraux et pose des vitres|le vitrier
+installe les tuyaux d'eau|le plombier
+traduit à l'oral pendant une réunion|l'interprète
+conduit un avion|le pilote
+pêche ou élève des poissons|le pisciculteur
+soigne les dents|le dentiste
+imprime et assemble les livres à la main|le relieur
+prépare les médicaments en officine|le pharmacien
+fabrique des pots en argile|le potier
+coupe la viande et la vend|le boucher
+fabrique et répare des violons|le luthier
+
+[Combien de côtés a cette figure : {} ?][Quelle figure a {} côtés ?]
+un triangle|3
+un quadrilatère|4
+un pentagone|5
+un heptagone|7
+un octogone|8
+un décagone|10
+un dodécagone|12
+
+[Combien vaut {} en chiffres romains ?][Quel nombre s'écrit {} en chiffres romains ?]
+4|IV
+9|IX
+14|XIV
+19|XIX
+40|XL
+50|L
+90|XC
+500|D
+1000|M
+2026|MMXXVI
+
+[À combien correspond {} ?][-]
+une douzaine|12
+un siècle, en années|100
+un millénaire, en années|1 000
+une décennie, en années|10
+un lustre, en années|5
+un quintal, en kilos|100
+une grosse, soit douze douzaines|144
+un jour, en heures|24
+une heure, en secondes|3 600
+un octet, en bits|8
+une année bissextile, en jours|366
+un kilomètre, en mètres|1 000
+un hectare, en mètres carrés|10 000
+un quart d'heure, en minutes|15
+
+[Que célèbre-t-on le {} ?][Quand célèbre-t-on {} ?]
+8 mars|la Journée internationale des droits des femmes
+1er mai|la fête du Travail
+14 juillet|la fête nationale française
+4 juillet|la fête nationale américaine
+25 décembre|Noël
+14 février|la Saint-Valentin
+20 mai|la fête de l'Unité au Cameroun
+11 février|la fête de la Jeunesse au Cameroun
+31 octobre|Halloween
+1er décembre|la Journée mondiale contre le sida
+25 mai|la Journée de l'Afrique
+5 juin|la Journée mondiale de l'environnement
+21 juin|la fête de la Musique en France
+1er novembre|la Toussaint
+10 décembre|la Journée des droits de l'homme
+
+[Dans quelle saga ou quelle histoire trouve-t-on {} ?][Quel personnage vient de cette histoire : {} ?]
+Dark Vador|Star Wars
+Yoda|Star Wars
+Gandalf|Le Seigneur des anneaux
+Frodon|Le Seigneur des anneaux
+Hermione Granger|Harry Potter
+Voldemort|Harry Potter
+Simba|Le Roi lion
+Mufasa|Le Roi lion
+Elsa|La Reine des neiges
+Nemo|Le Monde de Nemo
+Woody et Buzz l'Éclair|Toy Story
+Néo|Matrix
+Katniss Everdeen|Hunger Games
+Son Goku|Dragon Ball
+Naruto Uzumaki|Naruto
+Luffy|One Piece
+Pikachu|Pokémon
+Le capitaine Haddock|Tintin
+Obélix|Astérix
+Kirikou|Kirikou et la Sorcière
+Shuri et T'Challa|Black Panther
+Jack Sparrow|Pirates des Caraïbes
+Walter White|Breaking Bad
+Tony Montana|Scarface
+Arya Stark|Game of Thrones
+le professeur, Tokyo et Berlin|La Casa de papel
+Rick Deckard|Blade Runner
+Sherlock Holmes et le docteur Watson|Les enquêtes de Conan Doyle
+
+[Dans quel État ou pays se parle surtout cette langue : {} ?][Quelle langue parle-t-on dans ce pays : {} ?]
+le wolof|Le Sénégal
+le lingala|La RD Congo
+l'amharique|L'Éthiopie
+le zoulou|L'Afrique du Sud
+le yoruba|Le Nigeria
+le bambara|Le Mali
+le malgache|Madagascar
+le catalan|L'Espagne
+le quechua|Le Pérou
+le tagalog|Les Philippines
+le hongrois|La Hongrie
+le hindi|L'Inde
+le persan|L'Iran
+l'hébreu|Israël
+le néerlandais|Les Pays-Bas
+le twi|Le Ghana
+le shona|Le Zimbabwe
+le kirundi|Le Burundi
+le ewondo|Le Cameroun
+
+[Comment dit-on « bonjour » dans cette langue : {} ?][Dans quelle langue dit-on « {} » pour saluer ?]
+l'anglais|Hello
+l'espagnol|Hola
+l'italien|Buongiorno
+l'allemand|Guten Tag
+le portugais|Bom dia
+le japonais|Konnichiwa
+le mandarin|Ni hao
+le swahili|Jambo
+le russe|Zdravstvouïtié
+l'hébreu|Shalom
+l'hawaïen|Aloha
+l'hindi|Namasté
+le coréen|Annyeong haseyo
+le zoulou|Sawubona
+le turc|Merhaba
+
+[Quelle est la monnaie de ce pays : {} ?][Dans quel pays paie-t-on avec cette monnaie : {} ?]
+Nigeria|Le naira
+Ghana|Le cedi
+Kenya|Le shilling
+Afrique du Sud|Le rand
+Chine|Le yuan
+Inde|La roupie
+Corée du Sud|Le won
+Russie|Le rouble
+Brésil|Le réal
+Mexique|Le peso
+Thaïlande|Le baht
+Pologne|Le zloty
+Hongrie|Le forint
+Cameroun|Le franc CFA
+Israël|Le shekel
+Viêt Nam|Le dong
+Ukraine|La hryvnia
+Éthiopie|Le birr
+Maroc|Le dirham
+Algérie|Le dinar
+Zambie|Le kwacha
+Angola|Le kwanza
+Suède|La couronne
+Allemagne|L'euro
+États-Unis|Le dollar
+Suisse|Le franc suisse
+
+[Quel est le surnom de cette ville ou de ce lieu : {} ?][Quel lieu est surnommé « {} » ?]
+Paris|la Ville Lumière
+New York|la Grosse Pomme
+Rome|la Ville éternelle
+Venise|la Sérénissime
+Yaoundé|la ville aux sept collines
+Marseille|la cité phocéenne
+Toulouse|la Ville rose
+Marrakech|la Ville rouge ou ocre
+Tombouctou|la ville aux 333 saints
+Las Vegas|la ville du péché
+
+[Quel est l'organe ou la partie du corps qui {} ?][À quoi sert {} ?]
+pompe le sang|le cœur
+filtre le sang et fabrique l'urine|le rein
+permet de respirer|le poumon
+commande le corps et la pensée|le cerveau
+fabrique la bile|le foie
+commence la digestion des aliments avec un acide|l'estomac
+laisse entrer la lumière dans l'œil|la pupille
+transmet les vibrations du son|le tympan
+relie les muscles aux os|le tendon
+relie la gorge à l'estomac|l'œsophage
+protège le cerveau|le crâne
+stocke l'urine|la vessie

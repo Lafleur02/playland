@@ -183,6 +183,36 @@ def test_quiz_complet(monkeypatch):
 
 def test_quiz_plus_rapide_gagne_plus():
     from quiz import Quiz
-    q = Quiz("capitales"); q.ouvrir(); b = q.questions[0]["bonne"]; q.debut -= 6
+    q = Quiz("capitales"); q.preparer(); q.ouvrir(); b = q.questions[0]["bonne"]; q.debut -= 6
     assert q.repondre(0, 0, b, 5.5) and q.repondre(1, 0, b, 0)      # tricher sur le temps ne rend qu'une seconde
     s = q.fermer(); assert 700 < s["gains"][0] < s["gains"][1] < 800
+
+
+def test_banque_de_questions():
+    from quiz import CULTURE
+    assert len(CULTURE) > 2500 and len({q["id"] for q in CULTURE}) == len(CULTURE)
+    for q in CULTURE:
+        assert q["bonne"] not in q["faux"] and "{}" not in q["texte"] and len(set(q["faux"])) >= 3, q
+
+
+def test_deux_semaines_sans_repetition():
+    """10 parties par jour pendant 14 jours : aucune question revue."""
+    from quiz import Quiz
+    for mode in ("mix", "culture"):
+        vues = {}
+        for _ in range(140):
+            q = Quiz(mode); q.preparer(vues)
+            for x in q.questions:
+                assert x["id"] not in vues and len({str(o) for o in x["options"]}) == 4
+                vues[x["id"]] = len(vues)
+        assert len(vues) == 1400
+
+
+def test_questions_vues_par_les_joueurs():
+    from quiz import FORMES
+    serveur.salles.clear()
+    toutes = [f["id"] for f in FORMES["capitales"]]
+    x = serveur.socketio.test_client(serveur.app)
+    x.emit("entrer", {"pseudo": "A", "avatar": 0, "jeu": "quiz", "mode": "capitales", "vues": toutes[:-60]})
+    code = recu(x, "bienvenue")[0]["code"]; client(code, "B")
+    assert all(q["id"] in toutes[-60:] for q in serveur.salles[code]["partie"].questions)

@@ -1,4 +1,5 @@
 """Règles du quiz : questions, temps, points. Aucun code web ici."""
+import hashlib
 import json
 import random
 import threading
@@ -11,16 +12,75 @@ NB_QUESTIONS = 10
 DUREE = 12          # secondes pour répondre
 PAYS = json.loads((DOSSIER / "pays.json").read_text("utf-8"))
 DRAPEAUX = {p["code"]: (DOSSIER / "drapeaux" / f"{p['code']}.webp").read_bytes() for p in PAYS}
-CULTURE = [ligne.split("|") for ligne in (DOSSIER / "culture.txt").read_text("utf-8").splitlines()
-           if ligne.strip() and not ligne.startswith("#")]
+NOMS = {p["code"]: p for p in PAYS}
+CONTINENTS = {"Africa": "L'Afrique", "Asia": "L'Asie", "Europe": "L'Europe", "Americas": "L'Amérique", "Oceania": "L'Océanie"}
+ENTRE_DEUX = {"ru", "tr", "eg", "kz", "cy", "ge", "am", "az", "id", "tl", "pg"}   # à cheval ou discutés
+
+
+def _majuscule(texte):
+    return texte[:1].upper() + texte[1:]
+
+
+def _numero(*cle):
+    """Identifiant court et stable d'une question, retenu par les téléphones."""
+    return hashlib.md5("|".join(cle).encode()).hexdigest()[:7]
+
+
+def _charger_culture():
+    """Toutes les questions : {id, bloc, texte, bonne, faux (possibles), note}."""
+    banque = []
+
+    def ajouter(bloc, texte, bonne, faux, note=""):
+        faux = list(dict.fromkeys(f for f in faux if f != bonne))
+        if len(faux) >= 3:
+            banque.append({"id": _numero(texte, bonne), "bloc": bloc, "texte": _majuscule(texte), "bonne": bonne, "faux": faux, "note": note})
+
+    for n, ligne in enumerate((DOSSIER / "culture.txt").read_text("utf-8").splitlines()):
+        if ligne.strip() and not ligne.startswith("#"):
+            c = ligne.split("|")
+            ajouter(f"libre{n}", c[0], c[1], c[2:5], c[5] if len(c) > 5 else "")
+
+    blocs, titre = {}, None
+    for ligne in (DOSSIER / "faits.txt").read_text("utf-8").splitlines():
+        if ligne.startswith("["):
+            titre = ligne
+            blocs[titre] = []
+        elif ligne.strip() and not ligne.startswith("#"):
+            blocs[titre].append(ligne.split("|"))
+    for titre, faits in blocs.items():
+        aller, retour = titre[1:-1].split("][")
+        for a, b in faits:
+            if aller != "-":
+                ajouter(titre, aller.replace("{}", a), b, [y for _, y in faits])
+            if retour != "-":
+                ajouter(titre, retour.replace("{}", b), a, [x for x, y in faits if y != b])
+
+    for p in PAYS:
+        proches = [q["nom"] for q in PAYS if q["region"] == p["region"] and q is not p and q["code"] not in p["voisins"]]
+        for v in p["voisins"][:3]:
+            ajouter("frontière", f"Lequel de ces pays a une frontière avec ce pays : {p['nom']} ?", NOMS[v]["nom"], proches)
+        if p["code"] not in ENTRE_DEUX:
+            ajouter("continent", f"Sur quel continent se trouve ce pays : {p['nom']} ?", CONTINENTS[p["region"]], CONTINENTS.values())
+    return banque
+
+
+CULTURE = _charger_culture()
 # Drapeaux (presque) identiques : jamais dans la même question. Celui de l'Afghanistan dépend du régime.
 JUMEAUX = [{"td", "ro"}, {"id", "mc"}, {"nl", "lu"}, {"id", "pl"}, {"mc", "pl"}]
 SANS_DRAPEAU = {"af"}
 
 
-def _choisir_pays(filtre, deja):
-    libres = [p for p in PAYS if filtre(p) and p["code"] not in deja] or [p for p in PAYS if filtre(p)]
-    return random.choices(libres, [4 if p["connu"] else 1 for p in libres])[0]
+def _choisir(candidats, vues, poids=None):
+    """Une question jamais vue ; s'il n'en reste plus, une des plus anciennes. vues : {id: rang}."""
+    neuves = [c for c in candidats if c["id"] not in vues]
+    if neuves:
+        return random.choices(neuves, [poids(c) for c in neuves] if poids else None)[0]
+    anciennes = sorted(candidats, key=lambda c: vues[c["id"]])
+    return random.choice(anciennes[:max(5, len(anciennes) // 10)])
+
+
+def _formes(genre, formes, filtre):
+    return [{"id": _numero(genre, forme, p["code"]), "forme": forme, "pays": p} for p in PAYS if filtre(p) for forme in formes]
 
 
 def _leurres(pays, filtre):
@@ -33,54 +93,71 @@ def _leurres(pays, filtre):
     return choix[1:]
 
 
-def creer_question(genre, deja):
-    """Une question : texte, 4 propositions mélangées, numéro de la bonne."""
+AVEC_CAPITALE = lambda p: p["capitale"]
+AVEC_DRAPEAU = lambda p: p["code"] not in SANS_DRAPEAU
+FORMES = {"capitales": _formes("capitales", ("ville", "pays", "drapeau"), lambda p: p["capitale"] and p["code"] not in SANS_DRAPEAU),
+          "drapeaux": _formes("drapeaux", ("nom", "image"), AVEC_DRAPEAU)}
+
+
+def _faux_proches(q):
+    """3 mauvaises réponses. Pour des années ou des nombres : les plus proches."""
+    faux = q["faux"]
+    if q["bonne"].isdigit() and all(f.isdigit() for f in faux):
+        faux = sorted(faux, key=lambda f: abs(int(f) - int(q["bonne"])))[:6]
+    return random.sample(faux, 3)
+
+
+def creer_question(genre, vues, deja):
+    """Une question : texte, 4 propositions mélangées, numéro de la bonne.
+    vues : questions déjà connues des joueurs. deja : blocs et pays déjà utilisés dans cette partie."""
     image, note = None, ""
     if genre == "culture":
-        libres = [c for c in CULTURE if c[0] not in deja] or CULTURE
-        c = random.choice(libres)
-        cle, texte, options, note = c[0], c[0], [{"texte": t} for t in c[1:5]], c[5] if len(c) > 5 else ""
-    elif genre == "capitales":
-        filtre = lambda p: p["capitale"]
-        p = _choisir_pays(filtre, deja)
-        tous = [p] + _leurres(p, filtre)
-        cle = p["code"]
-        if random.random() < 0.6:
-            texte, options = f"Quelle est la capitale de ce pays : {p['nom']} ?", [{"texte": q["capitale"]} for q in tous]
-        else:
-            texte, options = f"De quel pays {p['capitale']} est-elle la capitale ?", [{"texte": q["nom"]} for q in tous]
+        libres = [c for c in CULTURE if c["bloc"] not in deja]
+        poids = lambda c: 0.35 if c["bloc"] in ("frontière", "continent") else 2 if c["bloc"].startswith("libre") else 1
+        q = _choisir(libres, vues, poids)
+        deja.add(q["bloc"])
+        texte, note = q["texte"], q["note"]
+        options = [{"texte": _majuscule(t)} for t in [q["bonne"]] + _faux_proches(q)]
     else:
-        filtre = lambda p: p["code"] not in SANS_DRAPEAU
-        p = _choisir_pays(filtre, deja)
-        tous = [p] + _leurres(p, filtre)
-        cle = p["code"]
-        if random.random() < 0.65:
-            texte, image, options = "À quel pays appartient ce drapeau ?", DRAPEAUX[cle], [{"texte": q["nom"]} for q in tous]
+        q = _choisir([f for f in FORMES[genre] if f["pays"]["code"] not in deja], vues, lambda f: 4 if f["pays"]["connu"] else 1)
+        p, forme = q["pays"], q["forme"]
+        deja.add(p["code"])
+        tous = [p] + _leurres(p, AVEC_CAPITALE if genre == "capitales" else AVEC_DRAPEAU)
+        if genre == "capitales":
+            options = [{"texte": x["nom" if forme == "pays" else "capitale"]} for x in tous]
+            texte = {"ville": f"Quelle est la capitale de ce pays : {p['nom']} ?", "pays": f"De quel pays {p['capitale']} est-elle la capitale ?",
+                     "drapeau": "Quelle est la capitale du pays qui a ce drapeau ?"}[forme]
+            image = DRAPEAUX[p["code"]] if forme == "drapeau" else None
+        elif forme == "nom":
+            texte, image, options = "À quel pays appartient ce drapeau ?", DRAPEAUX[p["code"]], [{"texte": x["nom"]} for x in tous]
         else:
-            texte, options = f"Quel est le drapeau de ce pays : {p['nom']} ?", [{"image": DRAPEAUX[q["code"]], "nom": q["nom"]} for q in tous]
-    deja.add(cle)
+            texte, options = f"Quel est le drapeau de ce pays : {p['nom']} ?", [{"image": DRAPEAUX[x["code"]], "nom": x["nom"]} for x in tous]
     ordre = random.sample(range(4), 4)
-    return {"genre": genre, "texte": texte, "image": image, "options": [options[i] for i in ordre],
+    return {"id": q["id"], "genre": genre, "texte": texte, "image": image, "options": [options[i] for i in ordre],
             "bonne": ordre.index(0), "note": note}
 
 
 class Quiz:
     type = "quiz"
 
-    def __init__(self, mode="mix", deja=None):
+    def __init__(self, mode="mix"):
         self.mode = mode if mode in MODES else "mix"
-        deja = set() if deja is None else deja
-        genres = [self.mode] * NB_QUESTIONS
-        if self.mode == "mix":
-            genres = (["drapeaux"] * 3 + ["capitales"] * 3 + ["culture"] * 4)
-            random.shuffle(genres)
-        self.questions = [creer_question(g, deja) for g in genres]
+        self.questions = []
         self.numero, self.phase = -1, "attente"     # attente, compte, question, solution
         self.points, self.bonnes = [0, 0], [0, 0]
         self.reponses = [None, None]                 # (choix, temps)
         self.gagnant, self.ligne = None, None
         self.debut, self.tous = 0, threading.Event()
         self.solution = None
+
+    def preparer(self, vues=None):
+        """Choisit les questions au dernier moment, quand on sait ce que les joueurs ont déjà vu."""
+        genres = [self.mode] * NB_QUESTIONS
+        if self.mode == "mix":
+            genres = ["culture"] * 5 + random.choice([["drapeaux"] * 3 + ["capitales"] * 2, ["drapeaux"] * 2 + ["capitales"] * 3])
+            random.shuffle(genres)
+        deja = set()
+        self.questions = [creer_question(g, vues or {}, deja) for g in genres]
 
     @property
     def commencee(self):
@@ -94,7 +171,7 @@ class Quiz:
     def question(self):
         """Ce que les joueurs ont le droit de voir : jamais la bonne réponse."""
         q = self.questions[self.numero]
-        return {"numero": self.numero, "genre": MODES[q["genre"]], "texte": q["texte"], "image": q["image"],
+        return {"numero": self.numero, "id": q["id"], "genre": MODES[q["genre"]], "texte": q["texte"], "image": q["image"],
                 "options": [{k: v for k, v in o.items() if k != "nom"} for o in q["options"]], "duree": DUREE, "restant": max(0, DUREE - (time.time() - self.debut))}
 
     def repondre(self, joueur, numero, choix, temps=None):

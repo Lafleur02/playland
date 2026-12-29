@@ -52,9 +52,13 @@ const fete = Date.now() < Date.parse('2027-01-30T00:00:00+01:00');
 $('voeux').hidden = !fete;
 $('voeux').textContent = Date.now() < Date.parse('2027-01-01T00:00:00+01:00') ? 'Bonnes fêtes de fin d\'année !' : 'Bonne année 2027 !';
 
+// ---- questions de quiz déjà vues sur ce téléphone, pour ne pas retomber dessus ----
+function questionsVues() { try { const v = JSON.parse(lire('vues')); return Array.isArray(v) ? v : []; } catch { return []; } }
+function retenirQuestion(id) { const v = questionsVues().filter((x) => x !== id); v.push(id); ecrire('vues', JSON.stringify(v.slice(-5000))); }
+
 // ---- entrée dans une salle ----
 function entrer() {
-  socket.emit('entrer', { code, jeu, mode, pseudo: $('pseudo').value, avatar, jeton: code ? dernierJeton ?? lire('jeton-' + code) : null });
+  socket.emit('entrer', { code, jeu, mode, vues: dernierJeton ? undefined : questionsVues(), pseudo: $('pseudo').value, avatar, jeton: code ? dernierJeton ?? lire('jeton-' + code) : null });
 }
 $('profil').onsubmit = (ev) => {
   ev.preventDefault(); sons.reveiller();
@@ -297,7 +301,7 @@ function afficherQuiz() {
 
 socket.on('question', (q) => {
   arreterChrono(); $('compte')?.remove(); images.forEach((u) => URL.revokeObjectURL(u)); images = [];
-  const neuve = question?.numero !== q.numero; question = q; if (neuve) choix = null;
+  const neuve = question?.numero !== q.numero; question = q; if (neuve) { choix = null; retenirQuestion(q.id); }
   t0 = performance.now() - (q.duree - q.restant) * 1000;
   $('quiz-numero').textContent = `Question ${q.numero + 1} sur ${etat?.partie.total ?? 10}`; $('quiz-genre').textContent = q.genre;
   $('quiz-texte').textContent = q.texte; $('quiz-note').textContent = '';

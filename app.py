@@ -22,6 +22,7 @@ socketio = SocketIO(app, async_mode="threading", ping_interval=10, ping_timeout=
 DELAI_RETOUR = 60          # secondes pour revenir après une coupure
 DUREE_SALLE = 2 * 60 * 60  # une salle inutilisée est effacée après 2 h
 MAX_SALLES = 500
+MAX_VUES = 5000             # questions de quiz retenues par joueur
 NB_AVATARS = 18
 PAUSE_DEPART, PAUSE_SOLUTION = 3.5, 3.2   # quiz, en secondes
 
@@ -31,7 +32,16 @@ verrou = threading.RLock()
 
 
 def nouvelle_partie(salle, jeu, mode, premier=0):
-    salle["partie"] = Quiz(mode, salle["deja"]) if jeu == "quiz" else Ludo(mode) if jeu == "ludo" else Partie(premier)
+    salle["partie"] = Quiz(mode) if jeu == "quiz" else Ludo(mode) if jeu == "ludo" else Partie(premier)
+
+
+def questions_vues(salle):
+    """Fusionne les questions déjà vues par les joueurs : {id: rang, le plus grand = le plus récent}."""
+    vues = {}
+    for j in salle["joueurs"]:
+        for rang, q in enumerate(j["vues"]):
+            vues[q] = max(rang - len(j["vues"]), vues.get(q, -MAX_VUES))
+    return vues
 
 
 def places(salle):
@@ -142,7 +152,7 @@ def entrer(data):
             if len(salles) >= MAX_SALLES:
                 return emit("erreur", "Trop de parties en cours, réessaie plus tard.")
             code = secrets.token_urlsafe(6)
-            salles[code] = {"joueurs": [], "premier": 0, "vu": time.time(), "deja": set()}
+            salles[code] = {"joueurs": [], "premier": 0, "vu": time.time()}
             nouvelle_partie(salles[code], data.get("jeu"), data.get("mode"))
         salle = salles.get(code)
         if salle is None:
@@ -156,9 +166,11 @@ def entrer(data):
             if salle["partie"].type == "ludo" and salle["partie"].commencee:
                 return emit("introuvable", "Cette partie de Ludo a déjà commencé.")
             numero = len(salle["joueurs"])
-            salle["joueurs"].append({"jeton": secrets.token_urlsafe(16), "score": 0, "sid": None, "coupures": 0})
+            salle["joueurs"].append({"jeton": secrets.token_urlsafe(16), "score": 0, "sid": None, "coupures": 0, "vues": []})
         joueur = salle["joueurs"][numero]
         joueur.update(pseudo=pseudo, avatar=avatar, sid=request.sid)
+        if isinstance(data.get("vues"), list) and not joueur["vues"]:
+            joueur["vues"] = [str(q)[:7] for q in data["vues"][-MAX_VUES:]]
         salle["vu"] = time.time()
         connexions[request.sid] = (code, numero)
         join_room(code)
@@ -177,6 +189,7 @@ def demarrer_quiz(code):
     salle = salles[code]
     partie = salle["partie"]
     if partie.phase == "attente" and len(salle["joueurs"]) == 2 and all(j["sid"] for j in salle["joueurs"]):
+        partie.preparer(questions_vues(salle))
         partie.phase = "compte"
         publier(code)
         socketio.start_background_task(derouler_quiz, code, partie)
@@ -194,6 +207,8 @@ def derouler_quiz(code, partie):
                 return
             salles[code]["vu"] = time.time()
             partie.ouvrir()
+            for j in salles[code]["joueurs"]:
+                j["vues"].append(partie.questions[partie.numero]["id"])
             publier(code)
             socketio.emit("question", partie.question(), to=code)
         partie.tous.wait(DUREE + 1.2)
