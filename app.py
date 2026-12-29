@@ -5,7 +5,7 @@ import threading
 import time
 
 from flask import Flask, render_template, request
-from flask_socketio import SocketIO, emit, join_room
+from flask_socketio import SocketIO, emit, join_room, leave_room
 
 from game import CoupInterdit, Partie
 
@@ -40,6 +40,7 @@ def publier(code):
         "joueurs": [{"pseudo": j["pseudo"], "avatar": j["avatar"], "score": j["score"],
                      "present": j["sid"] is not None} for j in salle["joueurs"]],
         "partie": salle["partie"].etat(),
+        "parti": salle.get("parti"),
     }, to=code)
 
 
@@ -47,6 +48,14 @@ def publier(code):
 @app.route("/s/<code>")
 def accueil(code=""):
     return render_template("index.html", code=code, nb_avatars=NB_AVATARS)
+
+
+@app.after_request
+def cache(reponse):
+    """Les gros fichiers qui ne changent presque jamais restent une semaine sur le téléphone."""
+    if request.path.startswith(("/static/vendor/", "/static/avatars/")) and reponse.status_code == 200:
+        reponse.headers["Cache-Control"] = "public, max-age=604800"
+    return reponse
 
 
 @socketio.on("entrer")
@@ -134,6 +143,29 @@ def chat(texte):
             return
         joueur["dernier_message"] = time.time()
         socketio.emit("chat", {"numero": numero, "texte": texte}, to=code)
+
+
+@socketio.on("arreter")
+def arreter():
+    """Un joueur met fin à la rencontre : la salle est fermée pour les deux."""
+    with verrou:
+        code, numero, salle = contexte()
+        if not salle:
+            return
+        joueurs, partie = salle["joueurs"], salle["partie"]
+        commencee = any(c is not None for c in partie.plateau)
+        if len(joueurs) == 2 and commencee and partie.gagnant is None:
+            partie.gagnant = 1 - numero
+            joueurs[1 - numero]["score"] += 1
+        salle["parti"] = numero
+        leave_room(code)
+        emit("arretee")
+        publier(code)
+        for sid in [s for s, (c, _) in connexions.items() if c == code]:
+            del connexions[sid]
+            if sid != request.sid:
+                leave_room(code, sid=sid, namespace="/")
+        del salles[code]
 
 
 def forfait(code, numero, coupure):

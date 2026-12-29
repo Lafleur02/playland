@@ -2,41 +2,86 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d1550">
+  <meta name="description" content="Joue à la marelle à 3 pions en ligne avec tes amis, où qu'ils soient.">
   <title>Playland</title>
+  <link rel="preload" href="{{ url_for('static', filename='vendor/lilita.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script type="importmap">{"imports": {"three": "{{ url_for('static', filename='vendor/three.min.js') }}"}}</script>
 </head>
-<body data-code="{{ code }}" data-avatars="{{ nb_avatars }}">
-  <h1>Play<span>land</span></h1>
+<body data-code="{{ code }}" data-avatars="{{ nb_avatars }}" data-theme="bois">
+  <canvas id="decor" aria-hidden="true"></canvas>
 
   <main id="entree">
-    <p id="accroche">Choisis ton pseudo et ton avatar.</p>
-    <input id="pseudo" maxlength="16" placeholder="Ton pseudo" autocomplete="nickname">
-    <div id="avatars"></div>
-    <button id="commencer">Commencer</button>
+    <header>
+      <h1>Playland</h1>
+      <p id="voeux" hidden></p>
+    </header>
+    <div id="fenetre"></div>
+    <form id="profil" class="panneau">
+      <div id="identite">
+        <img id="portrait" alt="" width="72" height="72">
+        <label>
+          <span id="accroche">Ton pseudo</span>
+          <input id="pseudo" maxlength="16" autocomplete="nickname" enterkeyhint="done">
+        </label>
+      </div>
+      <div id="avatars" role="group" aria-label="Choisis ton avatar"></div>
+      <button id="commencer" class="principal">Créer une partie</button>
+    </form>
   </main>
 
   <main id="jeu" hidden>
     <div id="joueurs"></div>
     <p id="statut" role="status"></p>
-    <div id="invitation">
-      <button id="inviter">Inviter quelqu'un</button>
-      <input id="lien" readonly aria-label="Lien d'invitation">
+
+    <div id="scene">
+      <svg id="plateau" viewBox="0 0 300 300" aria-hidden="true"></svg>
+      <div id="points"></div>
+      <div id="invitation" class="panneau">
+        <p>Envoie ce lien à la personne avec qui tu veux jouer.</p>
+        <input id="lien" readonly aria-label="Lien d'invitation">
+        <button id="inviter" class="principal">Inviter quelqu'un</button>
+      </div>
+      <div id="fin" class="panneau" role="alertdialog" aria-labelledby="fin-titre" hidden>
+        <div id="fin-portraits"></div>
+        <h2 id="fin-titre"></h2>
+        <p id="fin-detail"></p>
+        <button id="revanche" class="principal">Revanche</button>
+        <button id="fin-arreter" class="second">Arrêter la partie</button>
+        <button id="revoir" class="discret">Revoir le plateau</button>
+      </div>
     </div>
-    <svg id="plateau" viewBox="0 0 300 300" aria-label="Plateau de marelle"></svg>
-    <button id="revanche" hidden>Revanche</button>
-    <section id="chat">
-      <ul id="messages"></ul>
+
+    <div id="outils">
+      <div id="themes" role="group" aria-label="Décor du plateau"></div>
+      <button id="son" class="outil" aria-pressed="true" aria-label="Sons"></button>
+      <button id="arreter" class="outil"><i aria-hidden="true"></i>Arrêter</button>
+    </div>
+    <button id="revanche2" class="principal" hidden>Revanche</button>
+
+    <section id="chat" class="panneau" aria-label="Discussion">
+      <ul id="messages"><li class="vide">Dis bonjour à ton adversaire.</li></ul>
       <div id="emojis"></div>
       <form id="envoi">
-        <input id="texte" maxlength="120" placeholder="Écris un court message" autocomplete="off">
-        <button>Envoyer</button>
+        <input id="texte" maxlength="120" placeholder="Écris un message" aria-label="Message" autocomplete="off" enterkeyhint="send">
+        <button class="principal" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3z" fill="currentColor"/></svg></button>
       </form>
     </section>
   </main>
 
+  <dialog id="confirmer" class="panneau" aria-labelledby="confirmer-titre">
+    <h2 id="confirmer-titre">Arrêter la partie ?</h2>
+    <p id="confirmer-detail"></p>
+    <button id="confirmer-oui" class="second">Arrêter la partie</button>
+    <button id="confirmer-non" class="principal">Continuer à jouer</button>
+  </dialog>
+
   <p id="alerte" role="alert" hidden></p>
   <script src="{{ url_for('static', filename='socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='sons.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='3d/moteur.js') }}"></script>
 </body>
 </html>

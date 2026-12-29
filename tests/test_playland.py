@@ -1,3 +1,5 @@
+import time
+
 import pytest
 import app as serveur
 from game import CoupInterdit, Partie, VOISINS
@@ -72,3 +74,23 @@ def test_troisieme_joueur_refuse_et_retour_du_joueur():
     assert recu(client(info["code"], "C"), "introuvable")
     x.disconnect()
     assert recu(client(info["code"], "A", info["jeton"]), "bienvenue")[0]["numero"] == 0
+
+
+def test_arreter_donne_la_manche_et_ferme_la_salle():
+    serveur.salles.clear()
+    x, y, code = paire("A", "B")
+    x.emit("jouer", {"vers": 0}); y.get_received(); x.get_received()
+    x.emit("arreter")
+    etat = recu(y, "etat")[-1]
+    assert etat["parti"] == 0 and etat["partie"]["gagnant"] == 1 and etat["joueurs"][1]["score"] == 1
+    assert "arretee" in [m["name"] for m in x.get_received()] and code not in serveur.salles
+    for c in (x, y):   # chacun peut relancer une partie sans recharger la page
+        c.emit("entrer", {"code": "", "pseudo": "Z", "avatar": 1})
+        assert recu(c, "bienvenue")
+
+
+def test_victoire_si_adversaire_absent(monkeypatch):
+    serveur.salles.clear(); monkeypatch.setattr(serveur, "DELAI_RETOUR", 0.05)
+    x, y, code = paire("A", "B")
+    x.emit("jouer", {"vers": 0}); x.disconnect(); time.sleep(0.3)
+    assert serveur.salles[code]["partie"].gagnant == 1 and serveur.salles[code]["joueurs"][1]["score"] == 1

@@ -9,4 +9,12 @@ Puis ouvrir http://localhost:5000 dans deux fenêtres.
 1. Mettre ce dossier dans un dépôt GitHub.
 2. Sur render.com : New > Blueprint, puis choisir le dépôt.
 
+## Refaire les fichiers fabriqués
+- Avatars : `pip install bpy pillow numpy` puis `python outils/avatars.py`.
+- `static/vendor/three.min.js` : Three.js 0.188 réduit avec esbuild (licence MIT). Police Lilita One (licence OFL).
+
+## Où modifier quoi
+- `game.py` : règles. `app.py` : salles et temps réel.
+- `static/3d/accueil.js` : décor d'accueil. `static/3d/plateau.js` : plateau et thèmes.
+
 Les parties sont gardées en mémoire : garder un seul worker (`-w 1`).
