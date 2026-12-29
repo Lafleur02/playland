@@ -5,7 +5,8 @@ import { mat, maille, toile, toghu, hasard, semer, vider, calme } from './outils
 const E = 1.5;                                   // écart entre deux points
 const POINTS = [...Array(9).keys()].map((i) => new T.Vector3((i % 3 - 1) * E, 0, (Math.floor(i / 3) - 1) * E));
 const LIGNES = [[0, 2], [3, 5], [6, 8], [0, 6], [1, 7], [2, 8], [0, 8], [2, 6]];
-const COTE = 4.7, PX = 1024, px = (v) => (v / COTE + .5) * PX;
+export const COTE = 4.7;
+const PX = 1024, px = (v) => (v / COTE + .5) * PX;
 
 const traits = (c, dessiner) => LIGNES.forEach(([a, b]) => dessiner(px(POINTS[a].x), px(POINTS[a].z), px(POINTS[b].x), px(POINTS[b].z)));
 const trait = (c, x1, y1, x2, y2, couleur, l) => { c.strokeStyle = couleur; c.lineWidth = l; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
@@ -21,7 +22,7 @@ function veines(c, l, h, fond, tons, n) {
   c.globalAlpha = 1;
 }
 
-function dalle(g, carte, tranche, haut, r = .25, plus = {}) {
+export function dalle(g, carte, tranche, haut, r = .25, plus = {}) {
   const s = new T.Shape(), a = COTE / 2; s.moveTo(-a + r, -a); s.lineTo(a - r, -a); s.quadraticCurveTo(a, -a, a, -a + r); s.lineTo(a, a - r); s.quadraticCurveTo(a, a, a - r, a); s.lineTo(-a + r, a); s.quadraticCurveTo(-a, a, -a, a - r); s.lineTo(-a, -a + r); s.quadraticCurveTo(-a, -a, -a + r, -a);
   const geo = new T.ExtrudeGeometry(s, { depth: haut, bevelSize: .06, bevelThickness: .06, bevelSegments: 3, curveSegments: 8 });
   geo.rotateX(-Math.PI / 2);
@@ -31,11 +32,8 @@ function dalle(g, carte, tranche, haut, r = .25, plus = {}) {
 }
 const sol = (g, matiere) => { const m = maille(new T.PlaneGeometry(70, 70), matiere, g, 0, -.45, -8); m.rotation.x = -Math.PI / 2; m.castShadow = false; return m; };
 
-const THEMES = {
-  // Terrain de quartier : bitume peint, immeubles, bombes de peinture
-  ville: {
-    fond: '#c98aa0', ciel: ['#ffe9d6', '#6a5a8a', 1.7], soleil: ['#ffe0b5', 3],
-    decor(g) {
+// Coin de rue : bitume, rond peint, immeubles, plantes
+export function rue(g) {
       sol(g, mat('#fff', { roughness: .95, map: toile(1024, 1024, (c, l) => {
         c.fillStyle = '#565a70'; c.fillRect(0, 0, l, l); for (let i = 0; i < 14000; i++) { c.fillStyle = i % 2 ? '#666b83' : '#4a4d62'; c.fillRect(hasard(0, l), hasard(0, l), 3, 3); }
       }, [9, 9]) }));
@@ -44,6 +42,18 @@ const THEMES = {
         c.fillStyle = '#ffd047'; c.beginPath(); c.arc(l * .5, l * .5, l * .40, 0, 7); c.fill();
       });
       const rondm = maille(new T.CircleGeometry(4.7, 60), mat('#fff', { map: marque, transparent: true, roughness: .9 }), g, 0, -.44, 0); rondm.rotation.x = -Math.PI / 2; rondm.castShadow = false;
+      const murs = ['#ff8a6b', '#ffd98a', '#6fb7d6', '#b58cf0', '#f4e4d0', '#e8667a'].map((k) => toile(128, 128, (c) => { c.fillStyle = k; c.fillRect(0, 0, 128, 128); for (let y = 12; y < 120; y += 30) for (let x = 12; x < 120; x += 30) { c.fillStyle = '#fff7e8'; c.fillRect(x - 2, y - 2, 19, 22); c.fillStyle = hasard() > .5 ? '#ffe7a0' : '#3b4568'; c.fillRect(x, y, 15, 18); } }));
+      for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, r = Math.floor(i / 2), fondr = i >= 12, l = hasard(1.6, 2.3), h = hasard(1.4, 3.8), k = (i * 5 + r) % 6; const m = mat('#fff', { map: murs[k] }), t = mat('#efe3d6');
+        const x = fondr ? (i - 19) * 2.6 : s * (6.1 + (r % 2) * 2.7), z = fondr ? -8.6 - (i % 2) * .8 : -6.4 + r * 2.5; maille(new T.BoxGeometry(l, h, l), [m, m, t, t, m, m], g, x, h / 2 - .45, z); maille(new T.BoxGeometry(l + .12, .1, l + .12), t, g, x, h - .4, z); }
+      for (const [x, z] of [[-3.5, -3.3], [3.6, -3.4], [-4, 2.4], [4.1, 2.6]]) { const o = new T.Group(); o.position.set(x, -.45, z); g.add(o); maille(new T.CylinderGeometry(.42, .34, .45, 20), mat('#fff7e8'), o, 0, .22, 0); for (let i = 0; i < 9; i++) maille(new T.IcosahedronGeometry(hasard(.2, .34), 1), mat(i % 2 ? '#2f9e62' : '#3fb873', { flatShading: true }), o, hasard(-.28, .28), hasard(.5, .95), hasard(-.28, .28)); }
+}
+
+const THEMES = {
+  // Terrain de quartier : bitume peint, immeubles, bombes de peinture
+  ville: {
+    fond: '#c98aa0', ciel: ['#ffe9d6', '#6a5a8a', 1.7], soleil: ['#ffe0b5', 3],
+    decor(g) {
+      rue(g);
       const dessus = toile(PX, PX, (c, l) => {
         c.fillStyle = '#17a093'; c.fillRect(0, 0, l, l); for (let i = 0; i < 9000; i++) { c.fillStyle = i % 2 ? '#1fb0a2' : '#138f84'; c.fillRect(hasard(0, l), hasard(0, l), 3, 3); }
         c.save(); c.globalAlpha = .5; c.fillStyle = '#5a45c9'; c.beginPath(); c.moveTo(0, l * .62); c.lineTo(l * .38, l); c.lineTo(0, l); c.fill(); c.beginPath(); c.moveTo(l * .62, 0); c.lineTo(l, l * .38); c.lineTo(l, 0); c.fill(); c.restore();
@@ -52,10 +62,6 @@ const THEMES = {
         for (let i = 0; i < 2600; i++) { c.fillStyle = '#138f84'; c.globalAlpha = .35; c.fillRect(hasard(0, l), hasard(0, l), hasard(2, 7), 2); } c.globalAlpha = 1;
       });
       dalle(g, dessus, toile(64, 64, (c) => { c.fillStyle = '#ece2d6'; c.fillRect(0, 0, 64, 64); }), .3, .3, { roughness: .8 });
-      const murs = ['#ff8a6b', '#ffd98a', '#6fb7d6', '#b58cf0', '#f4e4d0', '#e8667a'].map((k) => toile(128, 128, (c) => { c.fillStyle = k; c.fillRect(0, 0, 128, 128); for (let y = 12; y < 120; y += 30) for (let x = 12; x < 120; x += 30) { c.fillStyle = '#fff7e8'; c.fillRect(x - 2, y - 2, 19, 22); c.fillStyle = hasard() > .5 ? '#ffe7a0' : '#3b4568'; c.fillRect(x, y, 15, 18); } }));
-      for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, r = Math.floor(i / 2), fondr = i >= 12, l = hasard(1.6, 2.3), h = hasard(1.4, 3.8), k = (i * 5 + r) % 6; const m = mat('#fff', { map: murs[k] }), t = mat('#efe3d6');
-        const x = fondr ? (i - 19) * 2.6 : s * (6.1 + (r % 2) * 2.7), z = fondr ? -8.6 - (i % 2) * .8 : -6.4 + r * 2.5; maille(new T.BoxGeometry(l, h, l), [m, m, t, t, m, m], g, x, h / 2 - .45, z); maille(new T.BoxGeometry(l + .12, .1, l + .12), t, g, x, h - .4, z); }
-      for (const [x, z] of [[-3.5, -3.3], [3.6, -3.4], [-4, 2.4], [4.1, 2.6]]) { const o = new T.Group(); o.position.set(x, -.45, z); g.add(o); maille(new T.CylinderGeometry(.42, .34, .45, 20), mat('#fff7e8'), o, 0, .22, 0); for (let i = 0; i < 9; i++) maille(new T.IcosahedronGeometry(hasard(.2, .34), 1), mat(i % 2 ? '#2f9e62' : '#3fb873', { flatShading: true }), o, hasard(-.28, .28), hasard(.5, .95), hasard(-.28, .28)); }
     },
     pion(j) {
       const g = new T.Group(), k = j ? '#ffc93c' : '#e8364f', c = mat(k, { roughness: .3 }), metal = mat('#dfe3ee', { metalness: .6, roughness: .28 });

@@ -1,5 +1,6 @@
 """Serveur Playland : pages web + salles de jeu en temps réel."""
 import os
+import random
 import secrets
 import threading
 import time
@@ -8,6 +9,7 @@ from flask import Flask, render_template, request
 from flask_socketio import SocketIO, emit, join_room, leave_room
 
 from game import CoupInterdit, Partie
+from ludo import MODES as MODES_LUDO, Ludo
 from quiz import DUREE, MODES, Quiz
 
 app = Flask(__name__)
@@ -26,7 +28,54 @@ verrou = threading.RLock()
 
 
 def nouvelle_partie(salle, jeu, mode, premier=0):
-    salle["partie"] = Quiz(mode, salle["deja"]) if jeu == "quiz" else Partie(premier)
+    salle["partie"] = Quiz(mode, salle["deja"]) if jeu == "quiz" else Ludo(mode) if jeu == "ludo" else Partie(premier)
+
+
+def places(salle):
+    return 4 if salle["partie"].type == "ludo" else 2
+
+
+def presents(salle):
+    return {i for i, j in enumerate(salle["joueurs"]) if j["sid"] is not None}
+
+
+def compter_victoire(salle):
+    if type(salle["partie"].gagnant) is int:
+        salle["joueurs"][salle["partie"].gagnant]["score"] += 1
+
+
+def retirer_partis(code, salle):
+    """Enlève les joueurs qui ont quitté et renumérote les autres."""
+    if not any(j.get("quitte") for j in salle["joueurs"]):
+        return
+    restent = [i for i, j in enumerate(salle["joueurs"]) if not j.get("quitte")]
+    salle["joueurs"] = [salle["joueurs"][i] for i in restent]
+    for sid, (c, n) in list(connexions.items()):
+        if c == code:
+            connexions[sid] = (code, restent.index(n))
+            socketio.emit("numero", restent.index(n), to=sid)
+
+
+def demarrer_boucle(code):
+    """Marelle et Ludo : une boucle surveille le chrono et fait jouer l'ordinateur."""
+    partie = salles[code]["partie"]
+    if partie.type != "quiz" and not partie.boucle and partie.gagnant is None:
+        partie.boucle = True
+        socketio.start_background_task(surveiller, code, partie)
+
+
+def surveiller(code, partie):
+    while True:
+        socketio.sleep(0.1)
+        with verrou:
+            salle = salles.get(code)
+            if not salle or salle["partie"] is not partie or partie.gagnant is not None or not presents(salle):
+                partie.boucle = False       # relancée au retour d'un joueur
+                return
+            if partie.tic(presents(salle)):
+                if partie.gagnant is not None:
+                    compter_victoire(salle)
+                publier(code)
 
 
 def nettoyer():
@@ -44,7 +93,7 @@ def publier(code):
     socketio.emit("etat", {
         "code": code,
         "joueurs": [{"pseudo": j["pseudo"], "avatar": j["avatar"], "score": j["score"],
-                     "present": j["sid"] is not None} for j in salle["joueurs"]],
+                     "present": j["sid"] is not None, "quitte": bool(j.get("quitte"))} for j in salle["joueurs"]],
         "partie": salle["partie"].etat(),
         "parti": salle.get("parti"),
     }, to=code)
@@ -55,7 +104,7 @@ def publier(code):
 def accueil(code=""):
     salle = salles.get(code)
     hote = salle["joueurs"][0]["pseudo"] if salle and salle["joueurs"] else ""
-    return render_template("index.html", code=code, nb_avatars=NB_AVATARS, modes=MODES, hote=hote,
+    return render_template("index.html", code=code, nb_avatars=NB_AVATARS, modes={"quiz": MODES, "ludo": MODES_LUDO}, hote=hote,
                            jeu=salle["partie"].type if salle else "")
 
 
@@ -93,8 +142,10 @@ def entrer(data):
         numero = next((i for i, j in enumerate(salle["joueurs"])
                        if jeton and secrets.compare_digest(j["jeton"].encode(), jeton.encode())), None)
         if numero is None:
-            if len(salle["joueurs"]) >= 2:
-                return emit("introuvable", "Cette partie a déjà deux joueurs.")
+            if len(salle["joueurs"]) >= places(salle):
+                return emit("introuvable", "Cette partie est complète.")
+            if salle["partie"].type == "ludo" and salle["partie"].commencee:
+                return emit("introuvable", "Cette partie de Ludo a déjà commencé.")
             numero = len(salle["joueurs"])
             salle["joueurs"].append({"jeton": secrets.token_urlsafe(16), "score": 0, "sid": None, "coupures": 0})
         joueur = salle["joueurs"][numero]
@@ -104,6 +155,7 @@ def entrer(data):
         join_room(code)
         emit("bienvenue", {"code": code, "numero": numero, "jeton": joueur["jeton"]})
         publier(code)
+        demarrer_boucle(code)
         partie = salle["partie"]
         if partie.type == "quiz":
             if partie.phase == "question":      # retour en cours de question
@@ -146,8 +198,7 @@ def derouler_quiz(code, partie):
     with verrou:
         if en_cours():
             partie.terminer()
-            if partie.gagnant != "nul":
-                salles[code]["joueurs"][partie.gagnant]["score"] += 1
+            compter_victoire(salles[code])
             publier(code)
 
 
@@ -173,9 +224,35 @@ def jouer(data):
             partie.jouer(numero, data.get("vers"), data.get("depuis"))
         except CoupInterdit as refus:
             return emit("erreur", str(refus))
-        if partie.gagnant in (0, 1):
-            salle["joueurs"][partie.gagnant]["score"] += 1
+        compter_victoire(salle)
         publier(code)
+
+
+@socketio.on("ludo")
+def ludo(data):
+    with verrou:
+        code, numero, salle = contexte()
+        if not salle or not isinstance(data, dict) or salle["partie"].type != "ludo":
+            return
+        partie, action = salle["partie"], data.get("action")
+        if action == "demarrer":
+            if partie.commencee or numero != 0:
+                return
+            lancer_ludo(salle)
+            demarrer_boucle(code)
+            return publier(code)
+        siege = next((i for i, s in enumerate(partie.sieges) if s["joueur"] == numero), None)
+        if siege is None:
+            return
+        if (action == "lancer" and partie.lancer(siege)) or (action == "bouger" and partie.bouger(siege, data.get("pion"))):
+            compter_victoire(salle)
+            publier(code)
+
+
+def lancer_ludo(salle):
+    pris = {j["avatar"] for j in salle["joueurs"]}
+    libres = random.sample([a for a in range(NB_AVATARS) if a not in pris], 3)
+    salle["partie"].lancer_partie([(i, j["pseudo"], j["avatar"]) for i, j in enumerate(salle["joueurs"])], libres)
 
 
 @socketio.on("repondre")
@@ -199,9 +276,16 @@ def revanche(data=None):
             return
         data = data if isinstance(data, dict) else {}
         ancienne = salle["partie"]
+        jeu = data.get("jeu", ancienne.type)
+        if jeu != "ludo" and sum(not j.get("quitte") for j in salle["joueurs"]) != 2:
+            return
+        retirer_partis(code, salle)
         salle["premier"] = 1 - salle["premier"]
-        nouvelle_partie(salle, data.get("jeu", ancienne.type), data.get("mode", getattr(ancienne, "mode", "mix")), salle["premier"])
+        nouvelle_partie(salle, jeu, data.get("mode", getattr(ancienne, "mode", "mix")), salle["premier"])
+        if jeu == "ludo" == ancienne.type:
+            lancer_ludo(salle)          # mêmes joueurs : on repart tout de suite
         publier(code)
+        demarrer_boucle(code)
         if salle["partie"].type == "quiz":
             demarrer_quiz(code)
 
@@ -240,6 +324,17 @@ def arreter():
         if not salle:
             return
         joueurs, partie = salle["joueurs"], salle["partie"]
+        autres = [j for i, j in enumerate(joueurs) if i != numero and not j.get("quitte")]
+        if partie.type == "ludo" and autres and (len(partie.sieges) > 2 or not partie.commencee):
+            # Ludo à plusieurs : les autres continuent, l'ordinateur prend la place
+            joueurs[numero].update(sid=None, quitte=True, jeton=secrets.token_urlsafe(16))
+            partie.remplacer(numero)
+            leave_room(code)
+            del connexions[request.sid]
+            emit("arretee")
+            if not partie.commencee:
+                retirer_partis(code, salle)
+            return publier(code)
         if len(joueurs) == 2 and partie.commencee and partie.gagnant is None:
             partie.gagnant = 1 - numero
             joueurs[1 - numero]["score"] += 1

@@ -8,7 +8,7 @@
   <title>Playland</title>
   <link rel="preload" href="{{ url_for('static', filename='vendor/lilita.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <script type="importmap">{"imports": {"three": "{{ url_for('static', filename='vendor/three.min.js') }}"}}</script>
+  <script type="importmap">{"imports": {"three": "{{ url_for('static', filename='vendor/three.min.js') }}?v=2"}}</script>
 </head>
 <body data-code="{{ code }}" data-avatars="{{ nb_avatars }}" data-theme="ville" data-hote="{{ hote }}" data-jeu="{{ jeu }}">
   <canvas id="decor" aria-hidden="true"></canvas>
@@ -34,10 +34,11 @@
         <div class="jeux" role="group" aria-label="Choisis le jeu">
           <button type="button" data-jeu="marelle"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 7h26v26H7zM7 7l26 26M33 7 7 33M20 7v26M7 20h26" fill="none" stroke="currentColor" stroke-width="2"/><g fill="#ff6b4a"><circle cx="7" cy="7" r="5"/><circle cx="20" cy="20" r="5"/><circle cx="33" cy="33" r="5"/></g></svg>Marelle</button>
           <button type="button" data-jeu="quiz"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="15"/><path d="M5 20h30M20 5c9 9 9 21 0 30M20 5c-9 9-9 21 0 30"/></g><path d="M28 3v14" stroke="#ff6b4a" stroke-width="3"/><path d="M28 3h11l-3 4 3 4H28z" fill="#ff6b4a"/></svg>Quiz</button>
+          <button type="button" data-jeu="ludo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><g fill="#ff6b4a"><circle cx="13" cy="13" r="3.4"/><circle cx="27" cy="13" r="3.4"/><circle cx="20" cy="20" r="3.4"/><circle cx="13" cy="27" r="3.4"/><circle cx="27" cy="27" r="3.4"/></g></svg>Ludo</button>
         </div>
-        <div id="modes" role="group" aria-label="Thème du quiz">
-          {% for cle, titre in modes.items() %}<button type="button" data-mode="{{ cle }}">{{ titre.split()[0] }}</button>{% endfor %}
-        </div>
+        {% for nom, liste in modes.items() %}<div class="modes" data-pour="{{ nom }}" role="group" aria-label="Type de partie" hidden>
+          {% for cle, titre in liste.items() %}<button type="button" data-mode="{{ cle }}">{{ titre if nom == "ludo" else titre.split()[0] }}</button>{% endfor %}
+        </div>{% endfor %}
       </div>
       <button id="commencer" class="principal">Créer une partie</button>
     </form>
@@ -47,9 +48,13 @@
     <div id="joueurs"></div>
     <p id="statut" role="status"></p>
 
+    <div id="minuteur" hidden><i></i></div>
+
     <div id="scene">
       <svg id="plateau" viewBox="0 0 300 300" aria-hidden="true"></svg>
       <div id="points"></div>
+      <canvas id="ludo2d" width="900" height="900" hidden></canvas>
+      <div id="touches"></div>
       <section id="quiz" class="panneau" hidden>
         <div id="quiz-entete"><span id="quiz-numero"></span><span id="quiz-genre"></span></div>
         <div id="chrono"><i></i></div>
@@ -59,20 +64,22 @@
         <p id="quiz-note" role="status"></p>
       </section>
       <div id="invitation" class="panneau">
-        <p>Envoie ce lien à la personne avec qui tu veux jouer.</p>
+        <p id="invitation-texte"></p>
         <input id="lien" readonly aria-label="Lien d'invitation">
         <button id="inviter" class="principal">Inviter quelqu'un</button>
+        <button id="demarrer" class="second" hidden></button>
       </div>
       <div id="fin" class="panneau" role="alertdialog" aria-labelledby="fin-titre" hidden>
         <div id="fin-portraits"></div>
         <h2 id="fin-titre"></h2>
         <p id="fin-detail"></p>
         <button id="revanche" class="principal">Revanche</button>
-        <button id="autre-jeu" class="second"></button>
+        <div id="autres"></div>
         <div id="fin-liens"><button id="revoir" class="discret">Revoir le plateau</button><button id="fin-arreter" class="discret">Arrêter la partie</button></div>
       </div>
     </div>
 
+    <button id="lancer" class="principal" hidden>Lancer le dé</button>
     <div id="outils">
       <div id="themes" role="group" aria-label="Décor du plateau"></div>
       <button id="son" class="outil" aria-pressed="true" aria-label="Sons"></button>
@@ -102,6 +109,8 @@
   <script src="{{ url_for('static', filename='socket.io.min.js') }}"></script>
   <script src="{{ url_for('static', filename='sons.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='ludo-plateau.js') }}"></script>
+  <script src="{{ url_for('static', filename='ludo.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='3d/moteur.js') }}"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { creerAccueil, cEstLaFete } from './accueil.js';
 import { creerPlateau } from './plateau.js';
+import { creerLudo } from './ludo.js';
 
 const toile = document.getElementById('decor');
 let rendu;
@@ -12,7 +13,7 @@ if (rendu) {
   rendu.toneMapping = T.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.12;
   const camera = new T.PerspectiveCamera(30, 1, .1, 200);
   const accueil = creerAccueil();
-  let cadre = 'fenetre', vue = accueil, plateau = null, theme = null, nette = Math.min(devicePixelRatio || 1, 2), perdu = false;
+  let cadre = 'fenetre', vue = accueil, plateau = null, ludo = null, theme = null, nette = Math.min(devicePixelRatio || 1, 2), perdu = false;
 
   const taille = () => { rendu.setPixelRatio(nette); rendu.setSize(innerWidth, toile.clientHeight || innerHeight, false); };
   addEventListener('resize', taille); taille();
@@ -37,16 +38,23 @@ if (rendu) {
   toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); perdu = true; document.body.classList.remove('avec-3d'); });
   toile.addEventListener('webglcontextrestored', () => { perdu = false; document.body.classList.add('avec-3d'); });
 
+  function projeter(v, points) {
+    const c = new T.PerspectiveCamera(v.champ, 1, .1, 100); c.position.copy(v.position); c.lookAt(v.cible); c.updateMatrixWorld();
+    return points.map((q) => { const e = q.clone().project(c); return [(e.x + 1) * 50, (1 - e.y) * 50]; });
+  }
+
   window.scene3d = {
     fete: cEstLaFete(),
     montrerAccueil(element = 'fenetre') { cadre = element; vue = accueil; },
     montrerPlateau(nom) { if (nom !== theme) { plateau?.detruire(); plateau = creerPlateau(nom); theme = nom; } vue = plateau; },
+    montrerLudo() { ludo ??= creerLudo(); vue = ludo; },
+    ludo: {
+      afficher: (...a) => ludo.afficher(...a), lancerDe: (n) => ludo.lancerDe(n), choix: (...a) => ludo.choix(...a),
+      surEcran: (xy) => projeter(ludo, [ludo.versMonde(xy, .15)])[0],
+    },
     afficher(...a) { plateau?.afficher(...a); },
     // Position des 9 points dans la fenêtre du plateau, en pourcentage
-    positions() {
-      const c = new T.PerspectiveCamera(plateau.champ, 1, .1, 100); c.position.copy(plateau.position); c.lookAt(plateau.cible); c.updateMatrixWorld();
-      return plateau.points.map((q) => { const v = q.clone().project(c); return [(v.x + 1) * 50, (1 - v.y) * 50]; });
-    },
+    positions: () => projeter(plateau, plateau.points),
   };
   document.body.classList.add('avec-3d');
   document.dispatchEvent(new Event('scene3d'));

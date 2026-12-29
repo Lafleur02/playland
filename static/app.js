@@ -8,7 +8,7 @@ const THEMES = { ville:['Ville','linear-gradient(135deg,#17a093 50%,#ff6b4a 50%)
   sable:['Sable','linear-gradient(#29a9b8 40%,#e8bd82 40%)'], cahier:['Cahier','repeating-linear-gradient(#fdfdf8 0 4px,#8d9fe0 4px 5px)'] };
 
 let code = document.body.dataset.code;
-let dernierJeton = null, attente = [];
+let decorPose = false, typePose = null, dernierJeton = null, attente = [];
 let moi = null, etat = null, selection = null, avatar = 0, entre = false, finVue = false, minuterieFin;
 
 // ---- stockage (peut être bloqué en navigation privée) ----
@@ -30,21 +30,23 @@ const garde = Number(lire('avatar'));
 choisirAvatar(garde > 0 && garde < NB_AVATARS ? garde : 0);
 $('avatars').scrollLeft = Math.floor(avatar / 2) * 64 - 120;
 // ---- choix du jeu ----
-let jeu = lire('jeu') === 'quiz' ? 'quiz' : 'marelle', mode = lire('mode') || 'mix';
-function choisirJeu(j, m = mode) {
-  jeu = j; mode = m; ecrire('jeu', j); ecrire('mode', m);
+const JEUX = { marelle: 'Marelle', quiz: 'Quiz', ludo: 'Ludo' };
+let jeu = Object.hasOwn(JEUX, lire('jeu') || '') ? lire('jeu') : 'marelle', mode = null;
+function choisirJeu(j, m = lire('mode-' + j)) {
+  const boutons = [...document.querySelectorAll(`.modes[data-pour="${j}"] button`)];
+  if (!boutons.some((b) => b.dataset.mode === m)) m = boutons[0]?.dataset.mode ?? null;
+  jeu = j; mode = m; ecrire('jeu', j); if (m) ecrire('mode-' + j, m);
   document.querySelectorAll('#choix-jeu [data-jeu]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.jeu === j));
-  document.querySelectorAll('#modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
-  $('modes').hidden = j !== 'quiz';
+  boutons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  document.querySelectorAll('.modes').forEach((d) => { d.hidden = d.dataset.pour !== j; });
 }
 document.querySelectorAll('#choix-jeu [data-jeu]').forEach((b) => { b.onclick = () => choisirJeu(b.dataset.jeu); });
-document.querySelectorAll('#modes button').forEach((b) => { b.onclick = () => choisirJeu('quiz', b.dataset.mode); });
-if (!document.querySelector(`#modes [data-mode="${CSS.escape(mode)}"]`)) mode = 'mix';
+document.querySelectorAll('.modes button').forEach((b) => { b.onclick = () => choisirJeu(b.parentElement.dataset.pour, b.dataset.mode); });
 choisirJeu(jeu);
 
 const { hote, jeu: jeuInvite } = document.body.dataset;
 $('choix-jeu').hidden = !!code;
-if (code) { $('accroche').textContent = hote ? `${hote} t'invite ${jeuInvite === 'quiz' ? 'au quiz' : 'à la marelle'}. Ton pseudo` : 'On t\'attend ! Ton pseudo'; $('commencer').textContent = 'Rejoindre la partie'; }
+if (code) { $('accroche').textContent = hote ? `${hote} t'invite ${{ quiz: 'au quiz', ludo: 'au Ludo' }[jeuInvite] ?? 'à la marelle'}. Ton pseudo` : 'On t\'attend ! Ton pseudo'; $('commencer').textContent = 'Rejoindre la partie'; }
 
 const fete = Date.now() < Date.parse('2027-01-30T00:00:00+01:00');
 $('voeux').hidden = !fete;
@@ -69,8 +71,9 @@ socket.on('bienvenue', (d) => {
   dernierJeton = d.jeton; ecrire('jeton-' + code, d.jeton);
   history.replaceState(null, '', '/s/' + code);
   $('lien').value = location.href;
-  if ($('jeu').hidden) { $('entree').hidden = true; $('jeu').hidden = false; scrollTo(0, 0); choisirTheme(lire('decor')); }
+  if ($('jeu').hidden) { $('entree').hidden = true; $('jeu').hidden = false; scrollTo(0, 0); }
 });
+socket.on('numero', (n) => { moi = n; });
 socket.on('perdu', () => { if (entre) entrer(); });      // le serveur ne nous reconnaît plus : on se représente
 socket.on('introuvable', retourAccueil);
 socket.on('arretee', () => retourAccueil('Partie arrêtée.'));
@@ -80,7 +83,7 @@ function retourAccueil(texte) {
   code = ''; entre = false; etat = null; dernierJeton = null; attente = []; $('fermee').hidden = true; selection = null; history.replaceState(null, '', '/');
   $('messages').replaceChildren(creer('li', { className: 'vide', textContent: 'Dis bonjour à ton adversaire.' }));
   $('accroche').textContent = 'Ton pseudo'; $('commencer').textContent = 'Créer une partie'; $('choix-jeu').hidden = false;
-  arreterChrono(); question = null; $('jeu').hidden = true; $('entree').hidden = false; scrollTo(0, 0); window.scene3d?.montrerAccueil();
+  arreterChrono(); question = null; typePose = null; minuteur(null, 1, false); quitterLudo(); $('jeu').hidden = true; $('entree').hidden = false; scrollTo(0, 0); window.scene3d?.montrerAccueil();
 }
 socket.on('erreur', alerte);
 
@@ -107,7 +110,7 @@ function choisirTheme(nom) {
   if (!Object.hasOwn(THEMES, nom || '')) nom = 'ville';
   document.body.dataset.theme = nom;
   for (const n in THEMES) $('theme-' + n).setAttribute('aria-pressed', n === nom);
-  if ($('jeu').hidden || etat?.partie.type === 'quiz') return;
+  if ($('jeu').hidden || (etat && etat.partie.type !== 'marelle')) return;
   window.scene3d?.montrerPlateau(nom); placerPoints(); if (etat) dessinerPlateau();
 }
 document.addEventListener('scene3d', () => { choisirTheme(lire('decor')); if (etat) afficher(); });
@@ -123,6 +126,7 @@ reglerSon();
 // ---- arrêter la partie ----
 $('arreter').onclick = () => {
   if (!etat || etat.parti !== null) return retourAccueil();
+  if (etat.partie.type === 'ludo') { $('confirmer-detail').textContent = detailArretLudo(); return $('confirmer').showModal(); }
   const p = etat.partie, adv = etat.joueurs[1 - moi], enCours = adv && p.gagnant === null && (p.type === 'quiz' ? p.phase !== 'attente' : p.plateau.some((c) => c !== null));
   $('confirmer-detail').textContent = !adv ? 'Ton lien d\'invitation ne marchera plus.' : enCours ? `${adv.pseudo} gagnera cette manche et la rencontre sera terminée.` : 'La rencontre sera terminée pour vous deux.';
   $('confirmer').showModal();
@@ -141,13 +145,39 @@ function bruiter(avant) {
   if (!avant) return;
   const a = avant.partie, p = etat.partie, n = (q) => q.plateau.filter((c) => c !== null).length;
   if (a.gagnant === null && p.gagnant !== null) sons.jouer(p.gagnant === 'nul' ? 'nul' : p.gagnant === moi ? 'victoire' : 'defaite');
-  if (avant.joueurs.length < 2 && etat.joueurs.length === 2) sons.jouer('message');
+  if (avant.joueurs.length < etat.joueurs.length) sons.jouer('message');
   if (a.type !== 'marelle' || p.type !== 'marelle') return;
+  if (p.en_retard !== null && p.tour !== a.tour && a.tour === p.en_retard) alerte(p.en_retard === moi ? 'Trop lent, tu perds ton tour.' : `${etat.joueurs[p.en_retard].pseudo} est trop lent et perd son tour.`);
+  if (p.mort_subite && !a.mort_subite) { alerte('Mort subite ! Le premier trop lent a perdu.'); sons.jouer('mange'); }
   if (n(p) > n(a)) sons.jouer('pose');
   else if (n(p) === n(a) && p.plateau.some((c, i) => c !== a.plateau[i])) sons.jouer('glisse');
 }
 
+// Barre de temps au-dessus du plateau (marelle et Ludo)
+let minuteurAnim = null;
+function minuteur(restant, duree, visible = true) {
+  $('minuteur').hidden = !visible; minuteurAnim?.cancel(); minuteurAnim = null;
+  if (!visible) return;
+  const barre = $('minuteur').firstElementChild, k = restant === null ? 1 : Math.min(1, restant / duree);
+  barre.style.transform = `scaleX(${k})`;
+  if (restant !== null) minuteurAnim = barre.animate([{ transform: `scaleX(${k})`, background: k > .35 ? '#ffc93c' : '#ff5a5a' }, { transform: 'scaleX(0)', background: '#ff5a5a' }], { duration: restant * 1000, fill: 'forwards' });
+}
+
+// Change de décor quand on change de jeu
+function installer(type) {
+  if (type === typePose && decorPose === !!window.scene3d) return;
+  typePose = type; decorPose = !!window.scene3d;
+  $('scene').classList.toggle('quiz', type === 'quiz'); $('scene').classList.toggle('ludo', type === 'ludo');
+  $('themes').hidden = type !== 'marelle'; $('quiz').hidden = type !== 'quiz'; $('ludo2d').hidden = type !== 'ludo' || decorPose;
+  $('lancer').hidden = true; $('touches').replaceChildren(); $('joueurs').classList.remove('tablee');
+  if (type === 'quiz') window.scene3d?.montrerAccueil('cadre');
+  else if (type === 'ludo') installerLudo();
+  else choisirTheme(lire('decor'));
+}
+
 function afficher() {
+  if (etat.partie.type === 'ludo') { installer('ludo'); return afficherLudo(); }
+  $('chat').hidden = false; $('demarrer').hidden = true; $('invitation-texte').textContent = 'Envoie ce lien à la personne avec qui tu veux jouer.';
   const p = etat.partie, complet = etat.joueurs.length === 2, parti = etat.parti !== null, fini = p.gagnant !== null || parti;
   $('envoi').hidden = $('emojis').hidden = parti; $('fermee').hidden = !parti;
   $('joueurs').replaceChildren(...etat.joueurs.map((j, i) => {
@@ -171,28 +201,29 @@ function afficher() {
   else if (p.type === 'quiz') statut = p.phase === 'attente' ? `${adv.pseudo} revient bientôt` : p.phase !== 'question' ? 'Prépare-toi' : !p.repondu[moi] ? 'Réponds vite !' : p.repondu[1 - moi] ? 'Tout le monde a répondu' : `${adv.pseudo} réfléchit`;
   else if (p.tour !== moi) statut = `Au tour de ${adv.pseudo}`;
   else if (p.plateau.filter((c) => c === moi).length < 3) statut = 'À toi : pose un pion';
-  else statut = `À toi : déplace un pion (encore ${p.restants[moi]})`;
+  else statut = p.mort_subite ? 'Mort subite, joue vite !' : `À toi : déplace un pion (encore ${p.restants[moi]})`;
+  $('statut').classList.toggle('danger', p.type === 'marelle' && complet && !fini && p.mort_subite && p.tour === moi);
   $('statut').textContent = statut;
   $('statut').classList.toggle('moi', complet && !fini && (p.type === 'quiz' ? p.phase === 'question' && !p.repondu[moi] : p.tour === moi));
 
   if (!fini) { clearTimeout(minuterieFin); finVue = false; $('fin').hidden = $('revanche2').hidden = true; }
   else if (!finVue) { finVue = true; minuterieFin = setTimeout(annoncerFin, p.ligne && !parti ? 2100 : 500); }
 
-  const estQuiz = p.type === 'quiz';
-  if (estQuiz !== $('scene').classList.contains('quiz') || !decorPose) {
-    decorPose = !!window.scene3d; $('scene').classList.toggle('quiz', estQuiz); $('themes').hidden = estQuiz; $('quiz').hidden = !estQuiz;
-    if (estQuiz) window.scene3d?.montrerAccueil('cadre'); else choisirTheme(lire('decor'));
-  }
-  if (estQuiz) afficherQuiz(); else dessinerPlateau();
+  installer(p.type);
+  minuteur(p.restant, p.duree, p.type === 'marelle' && complet && !fini);
+  if (p.type === 'quiz') afficherQuiz(); else dessinerPlateau();
 }
 
 const points = (n) => n.toLocaleString('fr-FR') + ' pts';
-let decorPose = false;
+function proposerAutres(type, possible) {
+  $('autres').replaceChildren(...(possible ? Object.keys(JEUX).filter((j) => j !== type) : []).map((j) => creer('button', { type: 'button', className: 'second', textContent: JEUX[j], onclick: () => socket.emit('revanche', { jeu: j, mode: lire('mode-' + j) }) })));
+}
 function annoncerFin() {
+  if (etat.partie.type === 'ludo') return annoncerFinLudo();
   const p = etat.partie, [a, b] = [etat.joueurs[moi], etat.joueurs[1 - moi]], nul = p.gagnant === 'nul', parti = etat.parti !== null;
   $('fin-portraits').replaceChildren(...(nul || p.gagnant === null ? [0, 1] : [p.gagnant]).map((i) => creer('img', { src: image(etat.joueurs[i].avatar), alt: '', className: 'j' + i })));
   $('fin-titre').textContent = parti && !(p.gagnant === moi && !p.ligne) ? 'Fin de la partie' : nul ? 'Match nul' : p.gagnant === moi ? 'Victoire !' : `${b.pseudo} gagne`;
-  const pourquoi = parti ? `${b.pseudo} a arrêté la partie. ` : nul ? 'Personne n\'a aligné ses 3 pions. ' : p.ligne ? '' : p.gagnant === moi ? `${b.pseudo} est parti. ` : 'Tu étais hors ligne. ';
+  const pourquoi = parti ? `${b.pseudo} a arrêté la partie. ` : nul || p.ligne ? '' : p.gagnant === moi ? (b.present ? `${b.pseudo} a été trop lent. ` : `${b.pseudo} est parti. `) : 'Tu as été trop lent. ';
   $('fin-detail').textContent = `${pourquoi}Score : ${a.pseudo} ${a.score}, ${b.pseudo} ${b.score}`;
   if (p.type === 'quiz' && !parti) {
     const fini = p.numero === p.total - 1 && p.phase === 'solution';
@@ -200,13 +231,12 @@ function annoncerFin() {
     if (nul) $('fin-titre').textContent = 'Égalité';
     if (p.gagnant === moi) for (let i = 0; i < 14; i++) setTimeout(() => volant(innerWidth * Math.random(), innerHeight * .1, ['🎉', '⭐', '🎊'][i % 3]), i * 90);
   }
-  $('revoir').hidden = p.type === 'quiz'; $('autre-jeu').hidden = parti; $('autre-jeu').textContent = p.type === 'quiz' ? 'Jouer à la marelle' : 'Jouer au quiz';
+  $('revoir').hidden = p.type === 'quiz'; proposerAutres(p.type, !parti);
   $('revanche').hidden = parti; $('fin-arreter').textContent = parti ? 'Retour à l\'accueil' : 'Arrêter la partie';
   $('fin').hidden = false; $('revanche2').hidden = true; (parti ? $('fin-arreter') : $('revanche')).focus({ preventScroll: true });
 }
 $('revoir').onclick = () => { $('fin').hidden = true; $('revanche2').hidden = etat?.parti !== null; };
 $('revanche').onclick = $('revanche2').onclick = () => socket.emit('revanche');
-$('autre-jeu').onclick = () => socket.emit('revanche', { jeu: etat.partie.type === 'quiz' ? 'marelle' : 'quiz', mode: 'mix' });
 
 // ---- plateau : 9 vrais boutons posés sur le décor 3D (ou sur le plateau simple) ----
 for (let i = 0; i < 9; i++) $('points').append(creer('button', { type: 'button', onclick: () => toucher(i) }));

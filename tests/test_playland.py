@@ -31,12 +31,74 @@ def test_voisins():
     assert VOISINS[0] == {1, 3, 4} and VOISINS[1] == {0, 2, 4} and len(VOISINS[4]) == 8
 
 
-def test_nul_apres_10_deplacements_chacun():
+def test_mort_subite_apres_10_deplacements_chacun():
     p = Partie(); jouer(p, 0, 1, 2, 4, 7, 6)   # X: 0,2,7  O: 1,4,6
     for _ in range(5):
-        assert p.gagnant is None
+        assert not p.mort_subite
         jouer(p, (7, 8), (4, 5), (8, 7), (5, 4))
-    assert p.gagnant == "nul" and p.etat()["restants"] == [0, 0]
+    assert p.mort_subite and p.gagnant is None and p.temps_coup() == 5
+    p.echeance = time.time() - 1
+    assert p.tic({0, 1}) and p.gagnant == 1     # le joueur 0 a été trop lent
+
+
+def test_trop_lent_perd_son_tour_puis_la_partie():
+    p = Partie(); assert p.tic({0}) is False and p.echeance is None     # pas de chrono tout seul
+    assert p.tic({0, 1}) and p.echeance
+    for tour in range(3):
+        while p.tour != 0: p.jouer(1, [3, 7, 8][tour] if tour < 2 else 2)
+        p.echeance = time.time() - 1; assert p.tic({0, 1}) and p.en_retard == 0
+    assert p.gagnant == 1
+    p = Partie(); p.tic({0, 1}); assert p.tic({0}) and p.echeance is None   # coupure : pause
+
+
+def ludo_a(n, mode="classique"):
+    from ludo import Ludo
+    p = Ludo(mode); p.lancer_partie([(i, f"J{i}", i) for i in range(n)], [10, 11, 12]); p.tour = 0; p.pret = 0
+    return p
+
+
+def test_ludo_places_et_ordinateur():
+    assert [s["ordi"] for s in ludo_a(2).sieges] == [False, False] and [s["couleur"] for s in ludo_a(2).sieges] == [0, 2]
+    assert [s["ordi"] for s in ludo_a(3).sieges] == [False, False, False, True]
+    assert sum(s["ordi"] for s in ludo_a(1).sieges) == 3
+
+
+def test_ludo_regles():
+    p = ludo_a(2); p.sieges[0]["pions"] = [0, -1, -1, -1]; p.sieges[1]["pions"] = [30, -1, -1, -1]   # case commune 4
+    assert not p.lancer(1) and p.lancer(0, 4) and p.possibles == [0]
+    assert p.bouger(0, 0) and p.sieges[1]["pions"][0] == -1 and p.tour == 0            # mangé, on rejoue
+    p.pret = 0; assert p.lancer(0, 6) and set(p.possibles) == {0, 1, 2, 3}
+    p.sieges[1]["pions"] = [29, 29, -1, -1]; p.sieges[0]["pions"] = [0, -1, -1, -1]    # mur en case 3
+    assert p.coups_possibles(0, 3) == [] and p.coups_possibles(0, 4) == [0]
+    p.sieges[0]["pions"] = [54, 56, 56, 56]; assert p.coups_possibles(0, 3) == []      # arrivée au compte exact
+    p.phase, p.tour, p.pret, p.six = "lancer", 0, 0, 0; p.lancer(0, 2); p.bouger(0, 0)
+    assert p.gagnant == 0 and p.phase == "fin"
+
+
+def test_ludo_ordinateurs_finissent(monkeypatch):
+    import ludo
+    horloge = [0.0]; monkeypatch.setattr(ludo.time, "time", lambda: horloge[0])
+    for mode in ("rapide", "classique"):
+        for _ in range(15):
+            p = ludo_a(1, mode)
+            for _ in range(200000):
+                horloge[0] += 0.5; p.tic(set())
+                if p.gagnant is not None: break
+            assert p.phase == "fin" and all(q == 56 for q in p.sieges[p.siege_gagnant]["pions"])
+
+
+def test_ludo_depart_remplace_par_ordinateur():
+    serveur.salles.clear()
+    x = serveur.socketio.test_client(serveur.app); x.emit("entrer", {"pseudo": "A", "avatar": 0, "jeu": "ludo", "mode": "rapide"})
+    code = recu(x, "bienvenue")[0]["code"]; y, z = client(code, "B"), client(code, "C")
+    y.emit("ludo", {"action": "demarrer"}); assert not serveur.salles[code]["partie"].commencee     # seul l'hôte lance
+    x.emit("ludo", {"action": "demarrer"}); p = serveur.salles[code]["partie"]; assert len(p.sieges) == 4
+    assert recu(client(code, "D"), "introuvable")
+    x.emit("arreter"); assert code in serveur.salles and p.sieges[0]["ordi"]
+    y.get_received(); p.gagnant = 1; y.emit("revanche", {})
+    assert [j["pseudo"] for j in serveur.salles[code]["joueurs"]] == ["B", "C"]
+    recus = y.get_received(); assert [m["args"][0] for m in recus if m["name"] == "numero"] == [0]
+    assert [s["pseudo"] for s in serveur.salles[code]["partie"].sieges] == ["B", "C"]
 
 
 def client(code="", pseudo="A", jeton=None):

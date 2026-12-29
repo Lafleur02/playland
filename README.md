@@ -16,7 +16,7 @@ Puis ouvrir http://localhost:5000 dans deux fenêtres.
 
 ## Où modifier quoi
 - `game.py` : règles. `app.py` : salles et temps réel.
-- `quiz.py` : règles du quiz. `donnees/culture.txt` : questions de culture générale (une par ligne, facile à compléter).
+- `game.py`, `quiz.py`, `ludo.py` : règles des trois jeux, avec les temps de jeu en haut de chaque fichier. `donnees/culture.txt` : questions de culture générale (une par ligne, facile à compléter).
 - `static/3d/accueil.js` : décor d'accueil. `static/3d/plateau.js` : plateau et thèmes.
 
 Les parties sont gardées en mémoire : garder un seul worker (`-w 1`).

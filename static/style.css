@@ -44,13 +44,13 @@ h1 { font-size:clamp(3.4rem,18vw,5rem); color:#fff7e8; text-shadow:0 3px 0 #ff6b
 #avatars img { width:100%; height:auto; aspect-ratio:1; border-radius:14px; }
 #avatars [aria-pressed=true] { box-shadow:0 0 0 3px var(--miel); }
 
-.jeux { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.jeux button { display:flex; align-items:center; justify-content:center; gap:10px; min-height:54px; padding:0; border-radius:16px; background:var(--creux); font:400 1.2rem Lilita,sans-serif; }
-.jeux svg { width:32px; height:32px; }
+.jeux { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.jeux button { display:flex; align-items:center; justify-content:center; gap:7px; min-height:54px; padding:0; border-radius:16px; background:var(--creux); font:400 1.12rem Lilita,sans-serif; }
+.jeux svg { width:28px; height:28px; flex:none; }
 .jeux [aria-pressed=true] { box-shadow:0 0 0 3px var(--miel); }
-#modes { display:flex; gap:6px; margin-top:8px; overflow-x:auto; scrollbar-width:none; }
-#modes button { flex:1 0 auto; min-height:44px; padding:0 10px; border-radius:99px; background:none; box-shadow:inset 0 0 0 2px var(--creux); font-size:.88rem; }
-#modes [aria-pressed=true] { background:var(--miel); color:#3a2200; box-shadow:none; font-weight:700; }
+.modes { display:flex; gap:6px; margin-top:8px; overflow-x:auto; scrollbar-width:none; }
+.modes button { flex:1 0 auto; min-height:44px; padding:0 10px; border-radius:99px; background:none; box-shadow:inset 0 0 0 2px var(--creux); font-size:.88rem; }
+.modes [aria-pressed=true] { background:var(--miel); color:#3a2200; box-shadow:none; font-weight:700; }
 
 /* ---- partie ---- */
 #jeu { text-align:center; }
@@ -104,6 +104,24 @@ h1 { font-size:clamp(3.4rem,18vw,5rem); color:#fff7e8; text-shadow:0 3px 0 #ff6b
 #confirmer { width:min(92vw,380px); border:0; color:var(--texte); padding:20px; text-align:center; }
 #confirmer[open] { display:grid; gap:12px; } #confirmer h2 { font-size:1.8rem; } #confirmer p { margin:0; }
 #confirmer::backdrop { background:rgba(12,6,34,.65); }
+
+#minuteur { width:210px; height:8px; margin:7px auto 0; border-radius:9px; background:var(--panneau); overflow:hidden; }
+#minuteur i { display:block; height:100%; border-radius:9px; background:var(--miel); transform-origin:left; }
+#statut.danger { background:#d3293c; color:#fff; font-weight:700; }
+#autres { display:flex; gap:8px; justify-content:center; }
+
+/* ---- ludo ---- */
+.ludo #plateau,.ludo #points { display:none; }
+#ludo2d { width:100%; height:100%; }
+#scene.ludo { max-width:min(100%,62vh); }
+#touches button { position:absolute; width:15%; height:15%; margin:-9% 0 0 -7.5%; border-radius:50%; background:none; }
+#touches .de { width:24%; height:24%; margin:-12% 0 0 -12%; }
+#lancer { margin:4px 0 12px; min-width:220px; }
+#lancer:disabled { background:var(--creux); color:var(--doux); box-shadow:0 5px 0 rgba(10,5,30,.4); cursor:default; }
+#joueurs.tablee { grid-template-columns:repeat(4,1fr); gap:6px; }
+.tablee .joueur { flex-direction:column; gap:4px; padding:7px 3px 5px; text-align:center; }
+.tablee .joueur div { width:100%; } .tablee .joueur b { font-size:.85rem; }
+.tablee .joueur small { font-size:.78rem; }
 
 /* ---- quiz ---- */
 #scene.quiz { aspect-ratio:auto; max-width:560px; min-height:400px; margin-top:10px; }
@@ -161,6 +179,7 @@ h1 { font-size:clamp(3.4rem,18vw,5rem); color:#fff7e8; text-shadow:0 3px 0 #ff6b
   #jeu { max-width:1040px; display:grid; grid-template-columns:minmax(0,1fr) 330px; column-gap:24px; align-items:start; }
   #jeu > * { grid-column:1; } #joueurs { width:100%; max-width:560px; justify-self:center; } #statut { justify-self:center; }
   #scene { width:100%; max-width:min(100%,64vh); } #revanche2 { justify-self:center; }
+  #minuteur,#lancer { justify-self:center; }
   #chat { grid-column:2; grid-row:1 / span 6; } #messages { height:46vh; }
   h1 { font-size:4.4rem; }
 }
