@@ -54,7 +54,7 @@ h1 { font-size:clamp(3.4rem,18vw,5rem); color:#fff7e8; text-shadow:0 3px 0 #ff6b
 
 /* ---- partie ---- */
 #jeu { text-align:center; }
-#joueurs { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#joueurs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .joueur { position:relative; display:flex; align-items:center; gap:9px; padding:7px; border-radius:18px; background:var(--panneau); text-align:left; box-shadow:inset 0 0 0 3px transparent; transition:box-shadow .2s; }
 .joueur.adverse { flex-direction:row-reverse; text-align:right; }
 .joueur img { width:50px; height:50px; border-radius:13px; box-shadow:0 0 0 3px var(--c); }
@@ -118,7 +118,7 @@ h1 { font-size:clamp(3.4rem,18vw,5rem); color:#fff7e8; text-shadow:0 3px 0 #ff6b
 #touches .de { width:24%; height:24%; margin:-12% 0 0 -12%; }
 #lancer { margin:4px 0 12px; min-width:220px; }
 #lancer:disabled { background:var(--creux); color:var(--doux); box-shadow:0 5px 0 rgba(10,5,30,.4); cursor:default; }
-#joueurs.tablee { grid-template-columns:repeat(4,1fr); gap:6px; }
+#joueurs.tablee { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
 .tablee .joueur { flex-direction:column; gap:4px; padding:7px 3px 5px; text-align:center; }
 .tablee .joueur div { width:100%; } .tablee .joueur b { font-size:.85rem; }
 .tablee .joueur small { font-size:.78rem; }
@@ -149,6 +149,22 @@ h1 { font-size:clamp(3.4rem,18vw,5rem); color:#fff7e8; text-shadow:0 3px 0 #ff6b
 .volant.texte { font:400 2rem/1 Lilita,sans-serif; color:var(--miel); text-shadow:0 2px 0 #3a1a00; }
 #cadre { position:fixed; top:0; left:50%; width:min(100vw,560px); height:52vh; transform:translateX(-50%); pointer-events:none; visibility:hidden; }
 #fin-liens { display:flex; gap:18px; }
+
+/* quiz à plusieurs : cartes compactes, classées par points */
+#joueurs.foule { grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.foule .joueur { min-width:0; }
+.quiz #fin { top:0; transform:none; animation:none; }
+.foule .joueur { gap:6px; padding:5px; border-radius:13px; }
+.foule .joueur img { width:32px; height:32px; border-radius:9px; box-shadow:0 0 0 2px var(--c); }
+.foule .joueur b { font-size:.75rem; line-height:1.25; } .foule .joueur .points,.foule .joueur small { font-size:.82rem; white-space:nowrap; }
+.foule .joueur.toi { box-shadow:inset 0 0 0 2px var(--miel); }
+.foule .joueur.repondu::after { left:24px; top:24px; width:17px; height:17px; font-size:.65rem; }
+.foule-votes .votes { flex-wrap:wrap; justify-content:flex-end; max-width:96%; gap:3px; } .foule-votes .votes img { width:23px; height:23px; border-radius:7px; }
+#classement { list-style:none; margin:0; padding:0; width:100%; display:grid; gap:4px; text-align:left; }
+#classement li { display:flex; gap:9px; align-items:center; padding:4px 10px 4px 5px; border-radius:11px; background:var(--creux); }
+#classement li.toi { box-shadow:inset 0 0 0 2px var(--miel); }
+#classement img { width:28px; height:28px; border-radius:8px; } #classement b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#classement span { font-family:Lilita,sans-serif; white-space:nowrap; }
 
 /* ---- discussion ---- */
 #chat { text-align:left; }

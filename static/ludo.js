@@ -22,7 +22,7 @@ function afficherLudo() {
   // salon d'attente
   $('invitation').hidden = !salon || parti; $('demarrer').hidden = moi !== 0;
   const n = etat.joueurs.length, hote = etat.joueurs[0]?.pseudo;
-  $('inviter').hidden = n >= 4;
+  $('inviter').hidden = n >= 4; $('inviter').className = 'principal'; $('demarrer').className = 'second';
   $('invitation-texte').textContent = n >= 4 ? 'Vous êtes quatre, la table est complète.' : moi === 0 ? 'Envoie ce lien. On peut jouer jusqu\'à quatre.' : `${hote} va lancer la partie. Tu peux encore inviter quelqu'un.`;
   $('demarrer').textContent = n === 1 ? 'Jouer contre l\'ordinateur' : n === 3 ? 'Lancer à 3, plus l\'ordinateur' : `Lancer à ${n}`;
 
@@ -97,7 +97,7 @@ function activerLudo(k) {
 }
 function lancerDe() { $('lancer').disabled = true; $('touches').replaceChildren(); socket.emit('ludo', { action: 'lancer' }); }
 $('lancer').onclick = lancerDe;
-$('demarrer').onclick = () => socket.emit('ludo', { action: 'demarrer' });
+$('demarrer').onclick = () => (etat.partie.type === 'quiz' ? socket.emit('demarrer') : socket.emit('ludo', { action: 'demarrer' }));
 
 // Version simple, pour les téléphones sans 3D
 function dessinerLudo2d(choix = []) {
@@ -119,7 +119,7 @@ function annoncerFinLudo() {
   $('fin-titre').textContent = gagne ? 'Victoire !' : p.gagnant === null ? 'Fin de la partie' : `${vainqueur.pseudo} gagne`;
   $('fin-detail').textContent = parti ? `${etat.joueurs[1 - moi]?.pseudo ?? 'L\'autre joueur'} a arrêté la partie.` : !g ? (gagne ? 'Ton adversaire est parti.' : 'Tu étais hors ligne.') : 'Classement : ' + classement.map((s, i) => `${i + 1}. ${s.pseudo}`).join(', ');
   $('revoir').hidden = false; $('revanche').hidden = parti; $('fin-arreter').textContent = parti ? 'Retour à l\'accueil' : 'Arrêter la partie';
-  proposerAutres('ludo', !parti && etat.joueurs.filter((j) => !j.quitte).length === 2);
+  $('classement').hidden = true; proposerAutres('ludo', !parti);
   $('fin').hidden = false; $('revanche2').hidden = true; (parti ? $('fin-arreter') : $('revanche')).focus({ preventScroll: true });
   if (gagne) for (let i = 0; i < 14; i++) setTimeout(() => volant(innerWidth * Math.random(), innerHeight * .1, ['🎉', '⭐', '🎊'][i % 3]), i * 90);
 }

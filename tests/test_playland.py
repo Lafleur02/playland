@@ -166,7 +166,8 @@ def test_quiz_complet(monkeypatch):
     x.emit("entrer", {"code": "", "pseudo": "A", "avatar": 0, "jeu": "quiz", "mode": "mix"})
     code = recu(x, "bienvenue")[0]["code"]; partie = serveur.salles[code]["partie"]
     assert partie.phase == "attente"
-    y = client(code, "B"); x.get_received(); y.get_received()
+    y = client(code, "B"); y.emit("demarrer"); assert partie.phase == "attente"     # seul l'hôte lance
+    x.emit("demarrer"); x.get_received(); y.get_received()
     for n in range(10):
         while not (partie.numero == n and partie.phase == "question"): time.sleep(0.005)
         q = [m for m in y.get_received() if m["name"] == "question"][-1]["args"][0]
@@ -214,5 +215,30 @@ def test_questions_vues_par_les_joueurs():
     toutes = [f["id"] for f in FORMES["capitales"]]
     x = serveur.socketio.test_client(serveur.app)
     x.emit("entrer", {"pseudo": "A", "avatar": 0, "jeu": "quiz", "mode": "capitales", "vues": toutes[:-60]})
-    code = recu(x, "bienvenue")[0]["code"]; client(code, "B")
-    assert all(q["id"] in toutes[-60:] for q in serveur.salles[code]["partie"].questions)
+    code = recu(x, "bienvenue")[0]["code"]; client(code, "B"); x.emit("demarrer")
+    assert serveur.salles[code]["partie"].questions and all(q["id"] in toutes[-60:] for q in serveur.salles[code]["partie"].questions)
+
+
+def test_quiz_a_huit(monkeypatch):
+    serveur.salles.clear()
+    monkeypatch.setattr(serveur, "PAUSE_DEPART", 0.05); monkeypatch.setattr(serveur, "PAUSE_SOLUTION", 0.02)
+    x = serveur.socketio.test_client(serveur.app); x.emit("entrer", {"pseudo": "J0", "avatar": 0, "jeu": "quiz", "mode": "culture"})
+    code = recu(x, "bienvenue")[0]["code"]; J = [x] + [client(code, f"J{i}") for i in range(1, 8)]
+    assert recu(client(code, "J8"), "introuvable")
+    J[7].emit("arreter"); assert len(serveur.salles[code]["joueurs"]) == 7       # départ avant le début
+    x.emit("demarrer"); p = serveur.salles[code]["partie"]; assert recu(client(code, "tard"), "introuvable")
+    for n in range(10):
+        while not (p.numero == n and p.phase == "question"): time.sleep(0.005)
+        if n == 3: J[1].emit("arreter")                                            # part en route
+        if n == 5: J[2].disconnect()                                               # perd le réseau
+        debut = time.time()
+        for i in range(7):
+            if (i, n >= 3) == (1, True) or (i, n >= 5) == (2, True): continue
+            b = p.questions[n]["bonne"]; J[i].emit("repondre", {"numero": n, "choix": b if i == 4 or n % (i + 2) == 0 else (b + 1) % 4})
+        while p.phase == "question" and p.numero == n: time.sleep(0.005)
+        assert time.time() - debut < 2                                              # on n'attend pas les absents
+    while p.gagnant is None: time.sleep(0.01)
+    time.sleep(0.05); assert p.gagnant == 4 and p.bonnes[4] == 10 and serveur.salles[code]["joueurs"][4]["score"] == 1
+    x.emit("revanche", {"jeu": "marelle"}); assert serveur.salles[code]["partie"] is p      # trop nombreux pour la marelle
+    x.emit("revanche", {}); q = serveur.salles[code]["partie"]
+    assert q is not p and q.phase != "attente" and len(q.points) == 6

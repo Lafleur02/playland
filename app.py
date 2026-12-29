@@ -24,6 +24,7 @@ DUREE_SALLE = 2 * 60 * 60  # une salle inutilisée est effacée après 2 h
 MAX_SALLES = 500
 MAX_VUES = 5000             # questions de quiz retenues par joueur
 NB_AVATARS = 18
+LIMITES = {"marelle": (2, 2), "ludo": (1, 4), "quiz": (1, 8)}   # joueurs, minimum et maximum
 PAUSE_DEPART, PAUSE_SOLUTION = 3.5, 3.2   # quiz, en secondes
 
 salles = {}       # code -> salle : chaque salle est indépendante des autres
@@ -45,7 +46,7 @@ def questions_vues(salle):
 
 
 def places(salle):
-    return 4 if salle["partie"].type == "ludo" else 2
+    return LIMITES[salle["partie"].type][1]
 
 
 def presents(salle):
@@ -163,8 +164,8 @@ def entrer(data):
         if numero is None:
             if len(salle["joueurs"]) >= places(salle):
                 return emit("introuvable", "Cette partie est complète.")
-            if salle["partie"].type == "ludo" and salle["partie"].commencee:
-                return emit("introuvable", "Cette partie de Ludo a déjà commencé.")
+            if salle["partie"].type != "marelle" and salle["partie"].commencee:
+                return emit("introuvable", "Cette partie a déjà commencé. Demande un nouveau lien pour la prochaine.")
             numero = len(salle["joueurs"])
             salle["joueurs"].append({"jeton": secrets.token_urlsafe(16), "score": 0, "sid": None, "coupures": 0, "vues": []})
         joueur = salle["joueurs"][numero]
@@ -181,15 +182,14 @@ def entrer(data):
         if partie.type == "quiz":
             if partie.phase == "question":      # retour en cours de question
                 emit("question", partie.question())
-            demarrer_quiz(code)
 
 
 def demarrer_quiz(code):
-    """Lance le quiz dès que les deux joueurs sont là."""
+    """Lance le quiz pour tous les joueurs de la salle."""
     salle = salles[code]
     partie = salle["partie"]
-    if partie.phase == "attente" and len(salle["joueurs"]) == 2 and all(j["sid"] for j in salle["joueurs"]):
-        partie.preparer(questions_vues(salle))
+    if partie.phase == "attente" and len(salle["joueurs"]) >= 2:
+        partie.preparer(questions_vues(salle), len(salle["joueurs"]))
         partie.phase = "compte"
         publier(code)
         socketio.start_background_task(derouler_quiz, code, partie)
@@ -221,7 +221,7 @@ def derouler_quiz(code, partie):
         socketio.sleep(PAUSE_SOLUTION + (2 if solution["note"] else 0))
     with verrou:
         if en_cours():
-            partie.terminer()
+            partie.terminer([i for i, j in enumerate(salles[code]["joueurs"]) if j.get("quitte")])
             compter_victoire(salles[code])
             publier(code)
 
@@ -288,7 +288,17 @@ def repondre(data):
         prise = salle["partie"].repondre(numero, data.get("numero"), data.get("choix"), data.get("temps"))
         if prise:
             publier(code)
+            salle["partie"].verifier_tous(presents(salle))
         return True
+
+
+@socketio.on("demarrer")
+def demarrer():
+    """L'hôte lance le quiz quand tout le monde est arrivé."""
+    with verrou:
+        code, numero, salle = contexte()
+        if salle and numero == 0 and salle["partie"].type == "quiz":
+            demarrer_quiz(code)
 
 
 @socketio.on("revanche")
@@ -301,7 +311,8 @@ def revanche(data=None):
         data = data if isinstance(data, dict) else {}
         ancienne = salle["partie"]
         jeu = data.get("jeu", ancienne.type)
-        if jeu != "ludo" and sum(not j.get("quitte") for j in salle["joueurs"]) != 2:
+        mini, maxi = LIMITES.get(jeu, LIMITES["marelle"])
+        if not mini <= sum(not j.get("quitte") for j in salle["joueurs"]) <= maxi:
             return
         retirer_partis(code, salle)
         salle["premier"] = 1 - salle["premier"]
@@ -310,7 +321,7 @@ def revanche(data=None):
             lancer_ludo(salle)          # mêmes joueurs : on repart tout de suite
         publier(code)
         demarrer_boucle(code)
-        if salle["partie"].type == "quiz":
+        if jeu == "quiz" == ancienne.type:
             demarrer_quiz(code)
 
 
@@ -349,19 +360,23 @@ def arreter():
             return
         joueurs, partie = salle["joueurs"], salle["partie"]
         autres = [j for i, j in enumerate(joueurs) if i != numero and not j.get("quitte")]
-        if partie.type == "ludo" and autres and (len(partie.sieges) > 2 or not partie.commencee):
-            # Ludo à plusieurs : les autres continuent, l'ordinateur prend la place
+        a_plusieurs = len(partie.sieges) > 2 if partie.type == "ludo" else partie.type == "quiz" and len(autres) >= 2
+        if autres and (a_plusieurs or (partie.type != "marelle" and not partie.commencee)):
+            # à plusieurs, les autres continuent (au Ludo, l'ordinateur prend la place)
             joueurs[numero].update(sid=None, quitte=True, jeton=secrets.token_urlsafe(16))
-            partie.remplacer(numero)
+            if partie.type == "ludo":
+                partie.remplacer(numero)
+            else:
+                partie.verifier_tous(presents(salle))
             leave_room(code)
             del connexions[request.sid]
             emit("arretee")
             if not partie.commencee:
                 retirer_partis(code, salle)
             return publier(code)
-        if len(joueurs) == 2 and partie.commencee and partie.gagnant is None:
-            partie.gagnant = 1 - numero
-            joueurs[1 - numero]["score"] += 1
+        if len(autres) == 1 and partie.commencee and partie.gagnant is None and (partie.type != "ludo" or len(joueurs) == 2):
+            partie.gagnant = joueurs.index(autres[0])
+            autres[0]["score"] += 1
         salle["parti"] = numero
         leave_room(code)
         emit("arretee")
@@ -399,6 +414,8 @@ def depart(*_):
         joueur["sid"] = None
         joueur["coupures"] += 1
         publier(code)
+        if salle["partie"].type == "quiz":
+            salle["partie"].verifier_tous(presents(salle))
         # Le chrono ne tourne que si la partie a commencé (envoyer le lien peut couper la connexion).
         if len(salle["joueurs"]) == 2 and salle["partie"].commencee:
             socketio.start_background_task(forfait, code, numero, joueur["coupures"])

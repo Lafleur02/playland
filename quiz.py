@@ -144,14 +144,15 @@ class Quiz:
         self.mode = mode if mode in MODES else "mix"
         self.questions = []
         self.numero, self.phase = -1, "attente"     # attente, compte, question, solution
-        self.points, self.bonnes = [0, 0], [0, 0]
-        self.reponses = [None, None]                 # (choix, temps)
+        self.points, self.bonnes = [], []            # un score par joueur
+        self.reponses = []                                          # (choix, temps)
         self.gagnant, self.ligne = None, None
         self.debut, self.tous = 0, threading.Event()
         self.solution = None
 
-    def preparer(self, vues=None):
+    def preparer(self, vues=None, nb_joueurs=2):
         """Choisit les questions au dernier moment, quand on sait ce que les joueurs ont déjà vu."""
+        self.points, self.bonnes, self.reponses = [0] * nb_joueurs, [0] * nb_joueurs, [None] * nb_joueurs
         genres = [self.mode] * NB_QUESTIONS
         if self.mode == "mix":
             genres = ["culture"] * 5 + random.choice([["drapeaux"] * 3 + ["capitales"] * 2, ["drapeaux"] * 2 + ["capitales"] * 3])
@@ -165,7 +166,7 @@ class Quiz:
 
     def ouvrir(self):
         self.numero += 1
-        self.phase, self.reponses, self.debut, self.solution = "question", [None, None], time.time(), None
+        self.phase, self.reponses, self.debut, self.solution = "question", [None] * len(self.points), time.time(), None
         self.tous.clear()
 
     def question(self):
@@ -183,12 +184,15 @@ class Quiz:
         if type(temps) in (int, float) and temps == temps:
             ecoule = min(ecoule, max(temps, ecoule - 1))
         self.reponses[joueur] = (choix, min(DUREE, max(0, ecoule)))
-        if None not in self.reponses:
-            self.tous.set()
         return True
 
+    def verifier_tous(self, actifs):
+        """Inutile d'attendre la fin du chrono quand tous les joueurs connectés ont répondu."""
+        if self.phase == "question" and actifs and all(self.reponses[j] is not None for j in actifs if j < len(self.reponses)):
+            self.tous.set()
+
     def fermer(self):
-        q, gains = self.questions[self.numero], [0, 0]
+        q, gains = self.questions[self.numero], [0] * len(self.points)
         for j, r in enumerate(self.reponses):
             if r and r[0] == q["bonne"]:
                 gains[j] = 500 + round(500 * (1 - r[1] / DUREE))
@@ -199,9 +203,11 @@ class Quiz:
                          "choix": [r and r[0] for r in self.reponses], "temps": [r and round(r[1], 1) for r in self.reponses]}
         return self.solution
 
-    def terminer(self):
-        a, b = self.points
-        self.gagnant = "nul" if a == b else int(b > a)
+    def terminer(self, partis=()):
+        en_jeu = [j for j in range(len(self.points)) if j not in partis]
+        mieux = max(self.points[j] for j in en_jeu)
+        premiers = [j for j in en_jeu if self.points[j] == mieux]
+        self.gagnant = premiers[0] if len(premiers) == 1 else "nul"
 
     def etat(self):
         return {"type": self.type, "mode": self.mode, "phase": self.phase, "numero": self.numero, "total": NB_QUESTIONS,
