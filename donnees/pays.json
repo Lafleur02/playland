@@ -1,0 +1,1367 @@
+[
+{
+"code": "af",
+"nom": "Afghanistan",
+"capitale": "Kaboul",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "za",
+"nom": "Afrique du Sud",
+"capitale": null,
+"region": "Africa",
+"connu": true
+},
+{
+"code": "al",
+"nom": "Albanie",
+"capitale": "Tirana",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "dz",
+"nom": "Algérie",
+"capitale": null,
+"region": "Africa",
+"connu": true
+},
+{
+"code": "de",
+"nom": "Allemagne",
+"capitale": "Berlin",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "ad",
+"nom": "Andorre",
+"capitale": "Andorre-la-Vieille",
+"region": "Europe",
+"connu": false
+},
+{
+"code": "ao",
+"nom": "Angola",
+"capitale": "Luanda",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "ag",
+"nom": "Antigua-et-Barbuda",
+"capitale": "Saint John's",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "sa",
+"nom": "Arabie saoudite",
+"capitale": "Riyad",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "ar",
+"nom": "Argentine",
+"capitale": "Buenos Aires",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "am",
+"nom": "Arménie",
+"capitale": "Erevan",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "au",
+"nom": "Australie",
+"capitale": "Canberra",
+"region": "Oceania",
+"connu": true
+},
+{
+"code": "at",
+"nom": "Autriche",
+"capitale": "Vienne",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "az",
+"nom": "Azerbaïdjan",
+"capitale": "Bakou",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "bs",
+"nom": "Bahamas",
+"capitale": "Nassau",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "bh",
+"nom": "Bahreïn",
+"capitale": "Manama",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "bd",
+"nom": "Bangladesh",
+"capitale": "Dacca",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "bb",
+"nom": "Barbade",
+"capitale": "Bridgetown",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "be",
+"nom": "Belgique",
+"capitale": "Bruxelles",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "bz",
+"nom": "Belize",
+"capitale": "Belmopan",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "bt",
+"nom": "Bhoutan",
+"capitale": "Thimphou",
+"region": "Asia",
+"connu": false
+},
+{
+"code": "mm",
+"nom": "Birmanie",
+"capitale": "Naypyidaw",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "by",
+"nom": "Biélorussie",
+"capitale": "Minsk",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "bo",
+"nom": "Bolivie",
+"capitale": null,
+"region": "Americas",
+"connu": true
+},
+{
+"code": "ba",
+"nom": "Bosnie-Herzégovine",
+"capitale": "Sarajevo",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "bw",
+"nom": "Botswana",
+"capitale": "Gaborone",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "bn",
+"nom": "Brunei",
+"capitale": "Bandar Seri Begawan",
+"region": "Asia",
+"connu": false
+},
+{
+"code": "br",
+"nom": "Brésil",
+"capitale": null,
+"region": "Americas",
+"connu": true
+},
+{
+"code": "bg",
+"nom": "Bulgarie",
+"capitale": "Sofia",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "bf",
+"nom": "Burkina Faso",
+"capitale": "Ouagadougou",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "bi",
+"nom": "Burundi",
+"capitale": "Gitega",
+"region": "Africa",
+"connu": false
+},
+{
+"code": "bj",
+"nom": "Bénin",
+"capitale": "Porto-Novo",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "kh",
+"nom": "Cambodge",
+"capitale": "Phnom Penh",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "cm",
+"nom": "Cameroun",
+"capitale": "Yaoundé",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "ca",
+"nom": "Canada",
+"capitale": "Ottawa",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "cv",
+"nom": "Cap-Vert",
+"capitale": "Praia",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "cl",
+"nom": "Chili",
+"capitale": "Santiago",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "cn",
+"nom": "Chine",
+"capitale": "Pékin",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "cy",
+"nom": "Chypre",
+"capitale": "Nicosie",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "co",
+"nom": "Colombie",
+"capitale": "Bogota",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "km",
+"nom": "Comores",
+"capitale": "Moroni",
+"region": "Africa",
+"connu": false
+},
+{
+"code": "cg",
+"nom": "Congo",
+"capitale": "Brazzaville",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "kp",
+"nom": "Corée du Nord",
+"capitale": "Pyongyang",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "kr",
+"nom": "Corée du Sud",
+"capitale": "Séoul",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "cr",
+"nom": "Costa Rica",
+"capitale": "San José",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "hr",
+"nom": "Croatie",
+"capitale": "Zagreb",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "cu",
+"nom": "Cuba",
+"capitale": "La Havane",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "ci",
+"nom": "Côte d'Ivoire",
+"capitale": "Yamoussoukro",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "dk",
+"nom": "Danemark",
+"capitale": "Copenhague",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "dj",
+"nom": "Djibouti",
+"capitale": null,
+"region": "Africa",
+"connu": false
+},
+{
+"code": "dm",
+"nom": "Dominique",
+"capitale": "Roseau",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "es",
+"nom": "Espagne",
+"capitale": "Madrid",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "ee",
+"nom": "Estonie",
+"capitale": "Tallinn",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "sz",
+"nom": "Eswatini",
+"capitale": null,
+"region": "Africa",
+"connu": false
+},
+{
+"code": "fj",
+"nom": "Fidji",
+"capitale": "Suva",
+"region": "Oceania",
+"connu": true
+},
+{
+"code": "fi",
+"nom": "Finlande",
+"capitale": "Helsinki",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "fr",
+"nom": "France",
+"capitale": "Paris",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "ga",
+"nom": "Gabon",
+"capitale": "Libreville",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "gm",
+"nom": "Gambie",
+"capitale": "Banjul",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "gh",
+"nom": "Ghana",
+"capitale": "Accra",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "gd",
+"nom": "Grenade",
+"capitale": "Saint-Georges",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "gr",
+"nom": "Grèce",
+"capitale": "Athènes",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "gt",
+"nom": "Guatemala",
+"capitale": null,
+"region": "Americas",
+"connu": true
+},
+{
+"code": "gn",
+"nom": "Guinée",
+"capitale": "Conakry",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "gq",
+"nom": "Guinée équatoriale",
+"capitale": null,
+"region": "Africa",
+"connu": false
+},
+{
+"code": "gw",
+"nom": "Guinée-Bissau",
+"capitale": "Bissau",
+"region": "Africa",
+"connu": false
+},
+{
+"code": "gy",
+"nom": "Guyana",
+"capitale": "Georgetown",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "ge",
+"nom": "Géorgie",
+"capitale": "Tbilissi",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "ht",
+"nom": "Haïti",
+"capitale": "Port-au-Prince",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "hn",
+"nom": "Honduras",
+"capitale": "Tegucigalpa",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "hu",
+"nom": "Hongrie",
+"capitale": "Budapest",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "in",
+"nom": "Inde",
+"capitale": "New Delhi",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "id",
+"nom": "Indonésie",
+"capitale": null,
+"region": "Asia",
+"connu": true
+},
+{
+"code": "iq",
+"nom": "Irak",
+"capitale": "Bagdad",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "ir",
+"nom": "Iran",
+"capitale": "Téhéran",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "ie",
+"nom": "Irlande",
+"capitale": "Dublin",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "is",
+"nom": "Islande",
+"capitale": "Reykjavik",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "il",
+"nom": "Israël",
+"capitale": null,
+"region": "Asia",
+"connu": true
+},
+{
+"code": "it",
+"nom": "Italie",
+"capitale": "Rome",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "jm",
+"nom": "Jamaïque",
+"capitale": "Kingston",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "jp",
+"nom": "Japon",
+"capitale": "Tokyo",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "jo",
+"nom": "Jordanie",
+"capitale": "Amman",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "kz",
+"nom": "Kazakhstan",
+"capitale": "Astana",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "ke",
+"nom": "Kenya",
+"capitale": "Nairobi",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "kg",
+"nom": "Kirghizistan",
+"capitale": "Bichkek",
+"region": "Asia",
+"connu": false
+},
+{
+"code": "ki",
+"nom": "Kiribati",
+"capitale": "Tarawa-Sud",
+"region": "Oceania",
+"connu": false
+},
+{
+"code": "kw",
+"nom": "Koweït",
+"capitale": null,
+"region": "Asia",
+"connu": true
+},
+{
+"code": "la",
+"nom": "Laos",
+"capitale": "Vientiane",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "ls",
+"nom": "Lesotho",
+"capitale": "Maseru",
+"region": "Africa",
+"connu": false
+},
+{
+"code": "lv",
+"nom": "Lettonie",
+"capitale": "Riga",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "lb",
+"nom": "Liban",
+"capitale": "Beyrouth",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "lr",
+"nom": "Liberia",
+"capitale": "Monrovia",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "ly",
+"nom": "Libye",
+"capitale": "Tripoli",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "li",
+"nom": "Liechtenstein",
+"capitale": "Vaduz",
+"region": "Europe",
+"connu": false
+},
+{
+"code": "lt",
+"nom": "Lituanie",
+"capitale": "Vilnius",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "lu",
+"nom": "Luxembourg",
+"capitale": null,
+"region": "Europe",
+"connu": true
+},
+{
+"code": "mk",
+"nom": "Macédoine du Nord",
+"capitale": "Skopje",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "mg",
+"nom": "Madagascar",
+"capitale": "Antananarivo",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "my",
+"nom": "Malaisie",
+"capitale": "Kuala Lumpur",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "mw",
+"nom": "Malawi",
+"capitale": "Lilongwe",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "mv",
+"nom": "Maldives",
+"capitale": "Malé",
+"region": "Asia",
+"connu": false
+},
+{
+"code": "ml",
+"nom": "Mali",
+"capitale": "Bamako",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "mt",
+"nom": "Malte",
+"capitale": "La Valette",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "ma",
+"nom": "Maroc",
+"capitale": "Rabat",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "mr",
+"nom": "Mauritanie",
+"capitale": "Nouakchott",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "mx",
+"nom": "Mexique",
+"capitale": null,
+"region": "Americas",
+"connu": true
+},
+{
+"code": "fm",
+"nom": "Micronésie",
+"capitale": "Palikir",
+"region": "Oceania",
+"connu": false
+},
+{
+"code": "md",
+"nom": "Moldavie",
+"capitale": "Chisinau",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "mc",
+"nom": "Monaco",
+"capitale": null,
+"region": "Europe",
+"connu": true
+},
+{
+"code": "mn",
+"nom": "Mongolie",
+"capitale": "Oulan-Bator",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "me",
+"nom": "Monténégro",
+"capitale": "Podgorica",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "mz",
+"nom": "Mozambique",
+"capitale": "Maputo",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "na",
+"nom": "Namibie",
+"capitale": "Windhoek",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "nr",
+"nom": "Nauru",
+"capitale": null,
+"region": "Oceania",
+"connu": false
+},
+{
+"code": "ni",
+"nom": "Nicaragua",
+"capitale": "Managua",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "ne",
+"nom": "Niger",
+"capitale": "Niamey",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "ng",
+"nom": "Nigeria",
+"capitale": "Abuja",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "no",
+"nom": "Norvège",
+"capitale": "Oslo",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "nz",
+"nom": "Nouvelle-Zélande",
+"capitale": "Wellington",
+"region": "Oceania",
+"connu": true
+},
+{
+"code": "np",
+"nom": "Népal",
+"capitale": "Katmandou",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "om",
+"nom": "Oman",
+"capitale": "Mascate",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "ug",
+"nom": "Ouganda",
+"capitale": "Kampala",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "uz",
+"nom": "Ouzbékistan",
+"capitale": "Tachkent",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "pk",
+"nom": "Pakistan",
+"capitale": "Islamabad",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "pw",
+"nom": "Palaos",
+"capitale": "Ngerulmud",
+"region": "Oceania",
+"connu": false
+},
+{
+"code": "ps",
+"nom": "Palestine",
+"capitale": null,
+"region": "Asia",
+"connu": true
+},
+{
+"code": "pa",
+"nom": "Panama",
+"capitale": null,
+"region": "Americas",
+"connu": true
+},
+{
+"code": "pg",
+"nom": "Papouasie-Nouvelle-Guinée",
+"capitale": "Port Moresby",
+"region": "Oceania",
+"connu": true
+},
+{
+"code": "py",
+"nom": "Paraguay",
+"capitale": "Asunción",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "nl",
+"nom": "Pays-Bas",
+"capitale": "Amsterdam",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "ph",
+"nom": "Philippines",
+"capitale": "Manille",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "pl",
+"nom": "Pologne",
+"capitale": "Varsovie",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "pt",
+"nom": "Portugal",
+"capitale": "Lisbonne",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "pe",
+"nom": "Pérou",
+"capitale": "Lima",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "qa",
+"nom": "Qatar",
+"capitale": "Doha",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "cd",
+"nom": "RD Congo",
+"capitale": "Kinshasa",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "ro",
+"nom": "Roumanie",
+"capitale": "Bucarest",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "gb",
+"nom": "Royaume-Uni",
+"capitale": "Londres",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "ru",
+"nom": "Russie",
+"capitale": "Moscou",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "rw",
+"nom": "Rwanda",
+"capitale": "Kigali",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "cf",
+"nom": "République centrafricaine",
+"capitale": "Bangui",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "do",
+"nom": "République dominicaine",
+"capitale": "Saint-Domingue",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "kn",
+"nom": "Saint-Christophe-et-Niévès",
+"capitale": "Basseterre",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "sm",
+"nom": "Saint-Marin",
+"capitale": null,
+"region": "Europe",
+"connu": false
+},
+{
+"code": "vc",
+"nom": "Saint-Vincent-et-les-Grenadines",
+"capitale": "Kingstown",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "lc",
+"nom": "Sainte-Lucie",
+"capitale": "Castries",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "sv",
+"nom": "Salvador",
+"capitale": "San Salvador",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "ws",
+"nom": "Samoa",
+"capitale": "Apia",
+"region": "Oceania",
+"connu": false
+},
+{
+"code": "st",
+"nom": "Sao Tomé-et-Principe",
+"capitale": "São Tomé",
+"region": "Africa",
+"connu": false
+},
+{
+"code": "rs",
+"nom": "Serbie",
+"capitale": "Belgrade",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "sc",
+"nom": "Seychelles",
+"capitale": "Victoria",
+"region": "Africa",
+"connu": false
+},
+{
+"code": "sl",
+"nom": "Sierra Leone",
+"capitale": "Freetown",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "sg",
+"nom": "Singapour",
+"capitale": null,
+"region": "Asia",
+"connu": true
+},
+{
+"code": "sk",
+"nom": "Slovaquie",
+"capitale": "Bratislava",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "si",
+"nom": "Slovénie",
+"capitale": "Ljubljana",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "so",
+"nom": "Somalie",
+"capitale": "Mogadiscio",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "sd",
+"nom": "Soudan",
+"capitale": "Khartoum",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "ss",
+"nom": "Soudan du Sud",
+"capitale": "Juba",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "lk",
+"nom": "Sri Lanka",
+"capitale": null,
+"region": "Asia",
+"connu": true
+},
+{
+"code": "ch",
+"nom": "Suisse",
+"capitale": "Berne",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "sr",
+"nom": "Suriname",
+"capitale": "Paramaribo",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "se",
+"nom": "Suède",
+"capitale": "Stockholm",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "sy",
+"nom": "Syrie",
+"capitale": "Damas",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "sn",
+"nom": "Sénégal",
+"capitale": "Dakar",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "tj",
+"nom": "Tadjikistan",
+"capitale": "Douchanbé",
+"region": "Asia",
+"connu": false
+},
+{
+"code": "tz",
+"nom": "Tanzanie",
+"capitale": "Dodoma",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "td",
+"nom": "Tchad",
+"capitale": "N'Djamena",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "cz",
+"nom": "Tchéquie",
+"capitale": "Prague",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "th",
+"nom": "Thaïlande",
+"capitale": "Bangkok",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "tl",
+"nom": "Timor oriental",
+"capitale": "Dili",
+"region": "Asia",
+"connu": false
+},
+{
+"code": "tg",
+"nom": "Togo",
+"capitale": "Lomé",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "to",
+"nom": "Tonga",
+"capitale": "Nukualofa",
+"region": "Oceania",
+"connu": false
+},
+{
+"code": "tt",
+"nom": "Trinité-et-Tobago",
+"capitale": "Port-d'Espagne",
+"region": "Americas",
+"connu": false
+},
+{
+"code": "tn",
+"nom": "Tunisie",
+"capitale": null,
+"region": "Africa",
+"connu": true
+},
+{
+"code": "tm",
+"nom": "Turkménistan",
+"capitale": "Achgabat",
+"region": "Asia",
+"connu": false
+},
+{
+"code": "tr",
+"nom": "Turquie",
+"capitale": "Ankara",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "tv",
+"nom": "Tuvalu",
+"capitale": "Funafuti",
+"region": "Oceania",
+"connu": false
+},
+{
+"code": "ua",
+"nom": "Ukraine",
+"capitale": "Kiev",
+"region": "Europe",
+"connu": true
+},
+{
+"code": "uy",
+"nom": "Uruguay",
+"capitale": "Montevideo",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "vu",
+"nom": "Vanuatu",
+"capitale": "Port-Vila",
+"region": "Oceania",
+"connu": false
+},
+{
+"code": "va",
+"nom": "Vatican",
+"capitale": null,
+"region": "Europe",
+"connu": true
+},
+{
+"code": "ve",
+"nom": "Venezuela",
+"capitale": "Caracas",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "vn",
+"nom": "Viêt Nam",
+"capitale": "Hanoï",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "ye",
+"nom": "Yémen",
+"capitale": "Sanaa",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "zm",
+"nom": "Zambie",
+"capitale": "Lusaka",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "zw",
+"nom": "Zimbabwe",
+"capitale": "Harare",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "eg",
+"nom": "Égypte",
+"capitale": "Le Caire",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "ae",
+"nom": "Émirats arabes unis",
+"capitale": "Abou Dabi",
+"region": "Asia",
+"connu": true
+},
+{
+"code": "ec",
+"nom": "Équateur",
+"capitale": "Quito",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "er",
+"nom": "Érythrée",
+"capitale": "Asmara",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "us",
+"nom": "États-Unis",
+"capitale": "Washington",
+"region": "Americas",
+"connu": true
+},
+{
+"code": "et",
+"nom": "Éthiopie",
+"capitale": "Addis-Abeba",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "mu",
+"nom": "Île Maurice",
+"capitale": "Port-Louis",
+"region": "Africa",
+"connu": true
+},
+{
+"code": "mh",
+"nom": "Îles Marshall",
+"capitale": "Majuro",
+"region": "Oceania",
+"connu": false
+},
+{
+"code": "sb",
+"nom": "Îles Salomon",
+"capitale": "Honiara",
+"region": "Oceania",
+"connu": false
+}
+]

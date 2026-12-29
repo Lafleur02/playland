@@ -8,6 +8,7 @@ from flask import Flask, render_template, request
 from flask_socketio import SocketIO, emit, join_room, leave_room
 
 from game import CoupInterdit, Partie
+from quiz import DUREE, MODES, Quiz
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
@@ -17,10 +18,15 @@ DELAI_RETOUR = 60          # secondes pour revenir après une coupure
 DUREE_SALLE = 2 * 60 * 60  # une salle inutilisée est effacée après 2 h
 MAX_SALLES = 500
 NB_AVATARS = 18
+PAUSE_DEPART, PAUSE_SOLUTION = 3.5, 3.2   # quiz, en secondes
 
 salles = {}       # code -> salle : chaque salle est indépendante des autres
 connexions = {}   # identifiant de connexion -> (code, numéro du joueur)
 verrou = threading.RLock()
+
+
+def nouvelle_partie(salle, jeu, mode, premier=0):
+    salle["partie"] = Quiz(mode, salle["deja"]) if jeu == "quiz" else Partie(premier)
 
 
 def nettoyer():
@@ -47,7 +53,10 @@ def publier(code):
 @app.route("/")
 @app.route("/s/<code>")
 def accueil(code=""):
-    return render_template("index.html", code=code, nb_avatars=NB_AVATARS)
+    salle = salles.get(code)
+    hote = salle["joueurs"][0]["pseudo"] if salle and salle["joueurs"] else ""
+    return render_template("index.html", code=code, nb_avatars=NB_AVATARS, modes=MODES, hote=hote,
+                           jeu=salle["partie"].type if salle else "")
 
 
 @app.after_request
@@ -75,7 +84,8 @@ def entrer(data):
             if len(salles) >= MAX_SALLES:
                 return emit("erreur", "Trop de parties en cours, réessaie plus tard.")
             code = secrets.token_urlsafe(6)
-            salles[code] = {"joueurs": [], "partie": Partie(), "premier": 0, "vu": time.time()}
+            salles[code] = {"joueurs": [], "premier": 0, "vu": time.time(), "deja": set()}
+            nouvelle_partie(salles[code], data.get("jeu"), data.get("mode"))
         salle = salles.get(code)
         if salle is None:
             return emit("introuvable", "Cette partie n'existe plus. Crées-en une nouvelle.")
@@ -94,6 +104,51 @@ def entrer(data):
         join_room(code)
         emit("bienvenue", {"code": code, "numero": numero, "jeton": joueur["jeton"]})
         publier(code)
+        partie = salle["partie"]
+        if partie.type == "quiz":
+            if partie.phase == "question":      # retour en cours de question
+                emit("question", partie.question())
+            demarrer_quiz(code)
+
+
+def demarrer_quiz(code):
+    """Lance le quiz dès que les deux joueurs sont là."""
+    salle = salles[code]
+    partie = salle["partie"]
+    if partie.phase == "attente" and len(salle["joueurs"]) == 2 and all(j["sid"] for j in salle["joueurs"]):
+        partie.phase = "compte"
+        publier(code)
+        socketio.start_background_task(derouler_quiz, code, partie)
+
+
+def derouler_quiz(code, partie):
+    """Enchaîne les questions. S'arrête si la partie est finie, remplacée ou fermée."""
+    def en_cours():
+        return code in salles and salles[code]["partie"] is partie and partie.gagnant is None
+
+    socketio.sleep(PAUSE_DEPART)
+    for _ in partie.questions:
+        with verrou:
+            if not en_cours():
+                return
+            salles[code]["vu"] = time.time()
+            partie.ouvrir()
+            publier(code)
+            socketio.emit("question", partie.question(), to=code)
+        partie.tous.wait(DUREE + 1.2)
+        with verrou:
+            if not en_cours():
+                return
+            solution = partie.fermer()
+            publier(code)
+            socketio.emit("solution", solution, to=code)
+        socketio.sleep(PAUSE_SOLUTION + (2 if solution["note"] else 0))
+    with verrou:
+        if en_cours():
+            partie.terminer()
+            if partie.gagnant != "nul":
+                salles[code]["joueurs"][partie.gagnant]["score"] += 1
+            publier(code)
 
 
 def contexte():
@@ -111,7 +166,7 @@ def contexte():
 def jouer(data):
     with verrou:
         code, numero, salle = contexte()
-        if not salle or not isinstance(data, dict) or len(salle["joueurs"]) < 2:
+        if not salle or not isinstance(data, dict) or len(salle["joueurs"]) < 2 or salle["partie"].type != "marelle":
             return
         partie = salle["partie"]
         try:
@@ -123,15 +178,32 @@ def jouer(data):
         publier(code)
 
 
+@socketio.on("repondre")
+def repondre(data):
+    with verrou:
+        code, numero, salle = contexte()
+        if not salle or not isinstance(data, dict) or salle["partie"].type != "quiz":
+            return False
+        prise = salle["partie"].repondre(numero, data.get("numero"), data.get("choix"), data.get("temps"))
+        if prise:
+            publier(code)
+        return True
+
+
 @socketio.on("revanche")
-def revanche():
+def revanche(data=None):
+    """Nouvelle manche, avec le même jeu ou un autre."""
     with verrou:
         code, _, salle = contexte()
         if not salle or salle["partie"].gagnant is None:
             return
+        data = data if isinstance(data, dict) else {}
+        ancienne = salle["partie"]
         salle["premier"] = 1 - salle["premier"]
-        salle["partie"] = Partie(salle["premier"])
+        nouvelle_partie(salle, data.get("jeu", ancienne.type), data.get("mode", getattr(ancienne, "mode", "mix")), salle["premier"])
         publier(code)
+        if salle["partie"].type == "quiz":
+            demarrer_quiz(code)
 
 
 @socketio.on("chat")
@@ -168,8 +240,7 @@ def arreter():
         if not salle:
             return
         joueurs, partie = salle["joueurs"], salle["partie"]
-        commencee = any(c is not None for c in partie.plateau)
-        if len(joueurs) == 2 and commencee and partie.gagnant is None:
+        if len(joueurs) == 2 and partie.commencee and partie.gagnant is None:
             partie.gagnant = 1 - numero
             joueurs[1 - numero]["score"] += 1
         salle["parti"] = numero
@@ -210,7 +281,7 @@ def depart(*_):
         joueur["coupures"] += 1
         publier(code)
         # Le chrono ne tourne que si la partie a commencé (envoyer le lien peut couper la connexion).
-        if len(salle["joueurs"]) == 2 and any(c is not None for c in salle["partie"].plateau):
+        if len(salle["joueurs"]) == 2 and salle["partie"].commencee:
             socketio.start_background_task(forfait, code, numero, joueur["coupures"])
 
 

@@ -28,7 +28,23 @@ for (let n = 0; n < NB_AVATARS; n++) {
 $('pseudo').value = lire('pseudo') || '';
 const garde = Number(lire('avatar'));
 choisirAvatar(garde > 0 && garde < NB_AVATARS ? garde : 0);
-if (code) { $('accroche').textContent = 'On t\'attend ! Ton pseudo'; $('commencer').textContent = 'Rejoindre la partie'; }
+$('avatars').scrollLeft = Math.floor(avatar / 2) * 64 - 120;
+// ---- choix du jeu ----
+let jeu = lire('jeu') === 'quiz' ? 'quiz' : 'marelle', mode = lire('mode') || 'mix';
+function choisirJeu(j, m = mode) {
+  jeu = j; mode = m; ecrire('jeu', j); ecrire('mode', m);
+  document.querySelectorAll('#choix-jeu [data-jeu]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.jeu === j));
+  document.querySelectorAll('#modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('modes').hidden = j !== 'quiz';
+}
+document.querySelectorAll('#choix-jeu [data-jeu]').forEach((b) => { b.onclick = () => choisirJeu(b.dataset.jeu); });
+document.querySelectorAll('#modes button').forEach((b) => { b.onclick = () => choisirJeu('quiz', b.dataset.mode); });
+if (!document.querySelector(`#modes [data-mode="${CSS.escape(mode)}"]`)) mode = 'mix';
+choisirJeu(jeu);
+
+const { hote, jeu: jeuInvite } = document.body.dataset;
+$('choix-jeu').hidden = !!code;
+if (code) { $('accroche').textContent = hote ? `${hote} t'invite ${jeuInvite === 'quiz' ? 'au quiz' : 'à la marelle'}. Ton pseudo` : 'On t\'attend ! Ton pseudo'; $('commencer').textContent = 'Rejoindre la partie'; }
 
 const fete = Date.now() < Date.parse('2027-01-30T00:00:00+01:00');
 $('voeux').hidden = !fete;
@@ -36,7 +52,7 @@ $('voeux').textContent = Date.now() < Date.parse('2027-01-01T00:00:00+01:00') ? 
 
 // ---- entrée dans une salle ----
 function entrer() {
-  socket.emit('entrer', { code, pseudo: $('pseudo').value, avatar, jeton: code ? dernierJeton ?? lire('jeton-' + code) : null });
+  socket.emit('entrer', { code, jeu, mode, pseudo: $('pseudo').value, avatar, jeton: code ? dernierJeton ?? lire('jeton-' + code) : null });
 }
 $('profil').onsubmit = (ev) => {
   ev.preventDefault(); sons.reveiller();
@@ -63,8 +79,8 @@ function retourAccueil(texte) {
   clearTimeout(minuterieFin); finVue = false; $('fin').hidden = true; if ($('confirmer').open) $('confirmer').close();
   code = ''; entre = false; etat = null; dernierJeton = null; attente = []; $('fermee').hidden = true; selection = null; history.replaceState(null, '', '/');
   $('messages').replaceChildren(creer('li', { className: 'vide', textContent: 'Dis bonjour à ton adversaire.' }));
-  $('accroche').textContent = 'Ton pseudo'; $('commencer').textContent = 'Créer une partie';
-  $('jeu').hidden = true; $('entree').hidden = false; scrollTo(0, 0); window.scene3d?.montrerAccueil();
+  $('accroche').textContent = 'Ton pseudo'; $('commencer').textContent = 'Créer une partie'; $('choix-jeu').hidden = false;
+  arreterChrono(); question = null; $('jeu').hidden = true; $('entree').hidden = false; scrollTo(0, 0); window.scene3d?.montrerAccueil();
 }
 socket.on('erreur', alerte);
 
@@ -91,10 +107,10 @@ function choisirTheme(nom) {
   if (!Object.hasOwn(THEMES, nom || '')) nom = 'ville';
   document.body.dataset.theme = nom;
   for (const n in THEMES) $('theme-' + n).setAttribute('aria-pressed', n === nom);
-  if ($('jeu').hidden) return;
+  if ($('jeu').hidden || etat?.partie.type === 'quiz') return;
   window.scene3d?.montrerPlateau(nom); placerPoints(); if (etat) dessinerPlateau();
 }
-document.addEventListener('scene3d', () => choisirTheme(lire('decor')));
+document.addEventListener('scene3d', () => { choisirTheme(lire('decor')); if (etat) afficher(); });
 
 let avecSon = lire('son') !== 'non';
 function reglerSon() {
@@ -107,7 +123,7 @@ reglerSon();
 // ---- arrêter la partie ----
 $('arreter').onclick = () => {
   if (!etat || etat.parti !== null) return retourAccueil();
-  const p = etat.partie, adv = etat.joueurs[1 - moi], enCours = adv && p.gagnant === null && p.plateau.some((c) => c !== null);
+  const p = etat.partie, adv = etat.joueurs[1 - moi], enCours = adv && p.gagnant === null && (p.type === 'quiz' ? p.phase !== 'attente' : p.plateau.some((c) => c !== null));
   $('confirmer-detail').textContent = !adv ? 'Ton lien d\'invitation ne marchera plus.' : enCours ? `${adv.pseudo} gagnera cette manche et la rencontre sera terminée.` : 'La rencontre sera terminée pour vous deux.';
   $('confirmer').showModal();
 };
@@ -124,10 +140,11 @@ socket.on('etat', (e) => { const avant = etat; etat = e; selection = null;
 function bruiter(avant) {
   if (!avant) return;
   const a = avant.partie, p = etat.partie, n = (q) => q.plateau.filter((c) => c !== null).length;
-  if (n(p) > n(a)) sons.jouer('pose');
-  else if (n(p) === n(a) && p.plateau.some((c, i) => c !== a.plateau[i])) sons.jouer('glisse');
   if (a.gagnant === null && p.gagnant !== null) sons.jouer(p.gagnant === 'nul' ? 'nul' : p.gagnant === moi ? 'victoire' : 'defaite');
   if (avant.joueurs.length < 2 && etat.joueurs.length === 2) sons.jouer('message');
+  if (a.type !== 'marelle' || p.type !== 'marelle') return;
+  if (n(p) > n(a)) sons.jouer('pose');
+  else if (n(p) === n(a) && p.plateau.some((c, i) => c !== a.plateau[i])) sons.jouer('glisse');
 }
 
 function afficher() {
@@ -138,6 +155,10 @@ function afficher() {
       creer('img', { src: image(j.avatar), alt: '' }),
       creer('div', {}, creer('b', { textContent: j.pseudo }), creer('small', { textContent: j.present ? (i === moi ? 'Toi' : 'En ligne') : 'Hors ligne' })),
       creer('strong', { textContent: j.score, title: 'Victoires' }));
+    if (p.type === 'quiz') {
+      d.querySelector('strong').remove(); d.classList.remove('actif'); d.classList.toggle('repondu', p.phase === 'question' && p.repondu[i]);
+      if (complet) { const s = d.querySelector('small'); s.className = 'points'; s.textContent = j.present ? points(p.points[i]) : 'Hors ligne'; }
+    }
     d.style.order = i === moi ? 0 : 1;
     return d;
   }));
@@ -147,28 +168,45 @@ function afficher() {
   if (!complet) statut = 'En attente de ton adversaire';
   else if (parti) statut = `${adv.pseudo} a arrêté la partie`;
   else if (fini) statut = p.gagnant === 'nul' ? 'Match nul' : p.gagnant === moi ? 'Tu as gagné !' : `${adv.pseudo} a gagné`;
+  else if (p.type === 'quiz') statut = p.phase === 'attente' ? `${adv.pseudo} revient bientôt` : p.phase !== 'question' ? 'Prépare-toi' : !p.repondu[moi] ? 'Réponds vite !' : p.repondu[1 - moi] ? 'Tout le monde a répondu' : `${adv.pseudo} réfléchit`;
   else if (p.tour !== moi) statut = `Au tour de ${adv.pseudo}`;
   else if (p.plateau.filter((c) => c === moi).length < 3) statut = 'À toi : pose un pion';
   else statut = `À toi : déplace un pion (encore ${p.restants[moi]})`;
   $('statut').textContent = statut;
-  $('statut').classList.toggle('moi', complet && !fini && p.tour === moi);
+  $('statut').classList.toggle('moi', complet && !fini && (p.type === 'quiz' ? p.phase === 'question' && !p.repondu[moi] : p.tour === moi));
 
   if (!fini) { clearTimeout(minuterieFin); finVue = false; $('fin').hidden = $('revanche2').hidden = true; }
   else if (!finVue) { finVue = true; minuterieFin = setTimeout(annoncerFin, p.ligne && !parti ? 2100 : 500); }
-  dessinerPlateau();
+
+  const estQuiz = p.type === 'quiz';
+  if (estQuiz !== $('scene').classList.contains('quiz') || !decorPose) {
+    decorPose = !!window.scene3d; $('scene').classList.toggle('quiz', estQuiz); $('themes').hidden = estQuiz; $('quiz').hidden = !estQuiz;
+    if (estQuiz) window.scene3d?.montrerAccueil('cadre'); else choisirTheme(lire('decor'));
+  }
+  if (estQuiz) afficherQuiz(); else dessinerPlateau();
 }
 
+const points = (n) => n.toLocaleString('fr-FR') + ' pts';
+let decorPose = false;
 function annoncerFin() {
   const p = etat.partie, [a, b] = [etat.joueurs[moi], etat.joueurs[1 - moi]], nul = p.gagnant === 'nul', parti = etat.parti !== null;
   $('fin-portraits').replaceChildren(...(nul || p.gagnant === null ? [0, 1] : [p.gagnant]).map((i) => creer('img', { src: image(etat.joueurs[i].avatar), alt: '', className: 'j' + i })));
   $('fin-titre').textContent = parti && !(p.gagnant === moi && !p.ligne) ? 'Fin de la partie' : nul ? 'Match nul' : p.gagnant === moi ? 'Victoire !' : `${b.pseudo} gagne`;
   const pourquoi = parti ? `${b.pseudo} a arrêté la partie. ` : nul ? 'Personne n\'a aligné ses 3 pions. ' : p.ligne ? '' : p.gagnant === moi ? `${b.pseudo} est parti. ` : 'Tu étais hors ligne. ';
   $('fin-detail').textContent = `${pourquoi}Score : ${a.pseudo} ${a.score}, ${b.pseudo} ${b.score}`;
+  if (p.type === 'quiz' && !parti) {
+    const fini = p.numero === p.total - 1 && p.phase === 'solution';
+    $('fin-detail').textContent = (fini ? '' : pourquoi) + `${a.pseudo} : ${points(p.points[moi])}, ${p.bonnes[moi]} bonnes réponses. ${b.pseudo} : ${points(p.points[1 - moi])}, ${p.bonnes[1 - moi]} bonnes réponses.`;
+    if (nul) $('fin-titre').textContent = 'Égalité';
+    if (p.gagnant === moi) for (let i = 0; i < 14; i++) setTimeout(() => volant(innerWidth * Math.random(), innerHeight * .1, ['🎉', '⭐', '🎊'][i % 3]), i * 90);
+  }
+  $('revoir').hidden = p.type === 'quiz'; $('autre-jeu').hidden = parti; $('autre-jeu').textContent = p.type === 'quiz' ? 'Jouer à la marelle' : 'Jouer au quiz';
   $('revanche').hidden = parti; $('fin-arreter').textContent = parti ? 'Retour à l\'accueil' : 'Arrêter la partie';
   $('fin').hidden = false; $('revanche2').hidden = true; (parti ? $('fin-arreter') : $('revanche')).focus({ preventScroll: true });
 }
 $('revoir').onclick = () => { $('fin').hidden = true; $('revanche2').hidden = etat?.parti !== null; };
 $('revanche').onclick = $('revanche2').onclick = () => socket.emit('revanche');
+$('autre-jeu').onclick = () => socket.emit('revanche', { jeu: etat.partie.type === 'quiz' ? 'marelle' : 'quiz', mode: 'mix' });
 
 // ---- plateau : 9 vrais boutons posés sur le décor 3D (ou sur le plateau simple) ----
 for (let i = 0; i < 9; i++) $('points').append(creer('button', { type: 'button', onclick: () => toucher(i) }));
@@ -202,7 +240,7 @@ function dessinerPlateau() {
 
 function toucher(i) {
   const p = etat?.partie;
-  if (!p || etat.joueurs.length < 2 || p.gagnant !== null || etat.parti !== null) return;
+  if (!p || p.type !== 'marelle' || etat.joueurs.length < 2 || p.gagnant !== null || etat.parti !== null) return;
   if (p.tour !== moi) return alerte('Attends ton tour.');
   if (p.plateau.filter((c) => c === moi).length < 3) {
     if (p.plateau[i] === null) socket.emit('jouer', { vers: i });
@@ -210,6 +248,58 @@ function toucher(i) {
   else if (selection !== null) socket.emit('jouer', { depuis: selection, vers: i });
   else alerte('Touche d\'abord un de tes pions.');
 }
+
+// ---- quiz ----
+let question = null, t0 = 0, choix = null, chronoAnim = null, compteEnCours = null, images = [];
+const urlImage = (octets) => { const u = URL.createObjectURL(new Blob([octets], { type: 'image/webp' })); images.push(u); return u; };
+function arreterChrono() { chronoAnim?.cancel(); chronoAnim = null; clearInterval(compteEnCours); compteEnCours = null; }
+
+function afficherQuiz() {
+  const p = etat.partie;
+  if (p.phase === 'question' || p.phase === 'solution') return;       // l'écran suit les messages « question » et « solution »
+  question = null; $('quiz-image').hidden = true; $('quiz-note').textContent = ''; $('quiz-numero').textContent = $('quiz-genre').textContent = '';
+  $('quiz-texte').textContent = p.phase === 'compte' ? 'Même question pour vous deux. Le plus rapide marque le plus de points.' : '';
+  if (p.phase !== 'compte') return $('options').replaceChildren();
+  if (compteEnCours) return;
+  let n = 3; const c = creer('span', { id: 'compte', textContent: n }); $('options').replaceChildren(); $('quiz-texte').after(c); sons.jouer('top');
+  compteEnCours = setInterval(() => { if (--n < 1) { arreterChrono(); return; } c.textContent = n; sons.jouer('top'); }, 1000);
+}
+
+socket.on('question', (q) => {
+  arreterChrono(); $('compte')?.remove(); images.forEach((u) => URL.revokeObjectURL(u)); images = [];
+  const neuve = question?.numero !== q.numero; question = q; if (neuve) choix = null;
+  t0 = performance.now() - (q.duree - q.restant) * 1000;
+  $('quiz-numero').textContent = `Question ${q.numero + 1} sur ${etat?.partie.total ?? 10}`; $('quiz-genre').textContent = q.genre;
+  $('quiz-texte').textContent = q.texte; $('quiz-note').textContent = '';
+  $('quiz-image').hidden = !q.image; if (q.image) $('quiz-image').src = urlImage(q.image);
+  $('options').replaceChildren(...q.options.map((o, i) => creer('button', { type: 'button', onclick: () => repondre(i), ariaLabel: o.image ? `Drapeau ${i + 1}` : null }, o.image ? creer('img', { src: urlImage(o.image), alt: '' }) : o.texte)));
+  const barre = $('chrono').firstElementChild; barre.className = '';
+  chronoAnim = barre.animate([{ transform: `scaleX(${q.restant / q.duree})`, background: '#ffc93c' }, { background: '#ffc93c', offset: .6 }, { transform: 'scaleX(0)', background: '#ff5a5a' }], { duration: q.restant * 1000, fill: 'forwards' });
+});
+
+function repondre(i) {
+  if (!question || choix !== null || question.finie) return;
+  choix = i; $('options').children[i].classList.add('choisi'); sons.jouer('pose');
+  const envoi = { numero: question.numero, choix: i, temps: (performance.now() - t0) / 1000 };
+  const essayer = (reste) => socket.timeout(2000).emit('repondre', envoi, (panne) => { if (panne && reste && question?.numero === envoi.numero && !question.finie) essayer(reste - 1); });
+  essayer(3);
+}
+
+socket.on('solution', (s) => {
+  if (!question || question.numero !== s.numero) return;
+  question.finie = true; chronoAnim?.pause();
+  [...$('options').children].forEach((b, i) => {
+    b.disabled = true;
+    b.classList.add(i === s.bonne ? 'bonne' : s.choix.includes(i) ? 'fausse' : 'eteint');
+    if (s.noms[i]) b.append(creer('em', { textContent: s.noms[i] }));
+    const votes = s.choix.flatMap((c, j) => (c === i ? [creer('img', { src: image(etat.joueurs[j].avatar), alt: etat.joueurs[j].pseudo })] : []));
+    if (votes.length) b.append(creer('span', { className: 'votes' }, ...votes));
+  });
+  const mien = s.gains[moi], sien = s.gains[1 - moi], nom = etat.joueurs[1 - moi].pseudo;
+  $('quiz-note').textContent = s.note || (mien && sien ? (s.temps[moi] <= s.temps[1 - moi] ? `Plus rapide que ${nom} !` : `${nom} a été plus rapide.`) : mien ? 'Bien joué !' : s.choix[moi] === null ? 'Temps écoulé.' : sien ? `Point pour ${nom}.` : 'Personne n\'a trouvé.');
+  s.gains.forEach((g, j) => { if (g) envoler(j, '+' + g); });
+  sons.jouer(mien ? 'bon' : 'rate');
+});
 
 // ---- discussion ----
 const EMOJIS = ['👏', '😂', '😎', '😮', '😢', '🔥'];
@@ -258,8 +348,10 @@ function afficherMessage(numero, texte) {
 // La réaction s'envole depuis le portrait du joueur
 function envoler(numero, texte) {
   const r = document.querySelector(`.joueur.j${numero} img`)?.getBoundingClientRect(); if (!r) return;
-  const e = creer('span', { className: 'volant', textContent: texte }); e.setAttribute('aria-hidden', 'true');
-  e.style.left = r.left + r.width / 2 + 'px'; e.style.top = Math.max(8, r.bottom) + 'px';
-  e.style.setProperty('--dx', (numero === moi ? 60 : -60) + 'px'); e.style.setProperty('--r', (Math.random() * 40 - 20) + 'deg');
+  volant(r.left + r.width / 2, Math.max(8, r.bottom), texte, numero === moi ? 60 : -60);
+}
+function volant(x, y, texte, dx = Math.random() * 120 - 60) {
+  const e = creer('span', { className: 'volant' + (/^\+\d/.test(texte) ? ' texte' : ''), textContent: texte }); e.setAttribute('aria-hidden', 'true');
+  e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.setProperty('--dx', dx + 'px'); e.style.setProperty('--r', (Math.random() * 40 - 20) + 'deg');
   e.onanimationend = () => e.remove(); document.body.append(e);
 }

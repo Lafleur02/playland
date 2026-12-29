@@ -12,13 +12,13 @@ if (rendu) {
   rendu.toneMapping = T.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.12;
   const camera = new T.PerspectiveCamera(30, 1, .1, 200);
   const accueil = creerAccueil();
-  let vue = accueil, plateau = null, theme = null, nette = Math.min(devicePixelRatio || 1, 2), perdu = false;
+  let cadre = 'fenetre', vue = accueil, plateau = null, theme = null, nette = Math.min(devicePixelRatio || 1, 2), perdu = false;
 
   const taille = () => { rendu.setPixelRatio(nette); rendu.setSize(innerWidth, toile.clientHeight || innerHeight, false); };
   addEventListener('resize', taille); taille();
 
   function cadrer() {
-    const f = document.getElementById(vue === accueil ? 'fenetre' : 'scene').getBoundingClientRect();
+    const f = document.getElementById(vue === accueil ? cadre : 'scene').getBoundingClientRect();
     if (!f.width || !f.height) return;
     camera.fov = vue.champ; camera.aspect = f.width / f.height; camera.position.copy(vue.position); camera.lookAt(vue.cible);
     camera.setViewOffset(f.width, f.height, -f.left, -f.top, innerWidth, toile.clientHeight || innerHeight); camera.updateMatrixWorld();
@@ -39,7 +39,7 @@ if (rendu) {
 
   window.scene3d = {
     fete: cEstLaFete(),
-    montrerAccueil() { vue = accueil; },
+    montrerAccueil(element = 'fenetre') { cadre = element; vue = accueil; },
     montrerPlateau(nom) { if (nom !== theme) { plateau?.detruire(); plateau = creerPlateau(nom); theme = nom; } vue = plateau; },
     afficher(...a) { plateau?.afficher(...a); },
     // Position des 9 points dans la fenêtre du plateau, en pourcentage

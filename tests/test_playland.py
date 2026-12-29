@@ -95,3 +95,32 @@ def test_victoire_si_adversaire_absent(monkeypatch):
     x, y, code = paire("A", "B")
     x.emit("jouer", {"vers": 0}); x.disconnect(); time.sleep(0.3)
     assert serveur.salles[code]["partie"].gagnant == 1 and serveur.salles[code]["joueurs"][1]["score"] == 1
+
+
+def test_quiz_complet(monkeypatch):
+    serveur.salles.clear()
+    monkeypatch.setattr(serveur, "PAUSE_DEPART", 0.05); monkeypatch.setattr(serveur, "PAUSE_SOLUTION", 0.02)
+    x = serveur.socketio.test_client(serveur.app)
+    x.emit("entrer", {"code": "", "pseudo": "A", "avatar": 0, "jeu": "quiz", "mode": "mix"})
+    code = recu(x, "bienvenue")[0]["code"]; partie = serveur.salles[code]["partie"]
+    assert partie.phase == "attente"
+    y = client(code, "B"); x.get_received(); y.get_received()
+    for n in range(10):
+        while not (partie.numero == n and partie.phase == "question"): time.sleep(0.005)
+        q = [m for m in y.get_received() if m["name"] == "question"][-1]["args"][0]
+        assert "bonne" not in q and all("nom" not in o for o in q["options"])
+        bonne = partie.questions[n]["bonne"]
+        x.emit("repondre", {"numero": n, "choix": bonne, "temps": 0.1})
+        x.emit("repondre", {"numero": n, "choix": (bonne + 1) % 4})          # une seule réponse compte
+        y.emit("repondre", {"numero": n, "choix": (bonne + 1) % 4})
+    while partie.gagnant is None: time.sleep(0.01)
+    assert partie.gagnant == 0 and partie.bonnes == [10, 0] and partie.points[0] > 9000 and partie.points[1] == 0
+    time.sleep(0.05); assert serveur.salles[code]["joueurs"][0]["score"] == 1
+    x.emit("revanche", {"jeu": "marelle"}); assert serveur.salles[code]["partie"].type == "marelle"
+
+
+def test_quiz_plus_rapide_gagne_plus():
+    from quiz import Quiz
+    q = Quiz("capitales"); q.ouvrir(); b = q.questions[0]["bonne"]; q.debut -= 6
+    assert q.repondre(0, 0, b, 5.5) and q.repondre(1, 0, b, 0)      # tricher sur le temps ne rend qu'une seconde
+    s = q.fermer(); assert 700 < s["gains"][0] < s["gains"][1] < 800

@@ -19,12 +19,18 @@ class CoupInterdit(ValueError):
 
 
 class Partie:
+    type = "marelle"
+
     def __init__(self, premier=0):
         self.plateau = [None] * 9   # None, 0 ou 1
         self.tour = premier
         self.deplacements = [0, 0]
         self.gagnant = None         # 0, 1 ou "nul"
         self.ligne = None
+
+    @property
+    def commencee(self):
+        return any(case is not None for case in self.plateau)
 
     def phase(self, joueur):
         return "pose" if self.plateau.count(joueur) < 3 else "glisse"
@@ -67,5 +73,5 @@ class Partie:
             self.gagnant = "nul"
 
     def etat(self):
-        return {"plateau": self.plateau, "tour": self.tour, "gagnant": self.gagnant, "ligne": self.ligne,
+        return {"type": self.type, "plateau": self.plateau, "tour": self.tour, "gagnant": self.gagnant, "ligne": self.ligne,
                 "restants": [LIMITE_DEPLACEMENTS - d for d in self.deplacements]}

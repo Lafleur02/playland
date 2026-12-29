@@ -4,14 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1d1550">
-  <meta name="description" content="Joue à la marelle à 3 pions en ligne avec tes amis, où qu'ils soient.">
+  <meta name="description" content="Joue à la marelle à 3 pions et au quiz en ligne avec tes amis, où qu'ils soient.">
   <title>Playland</title>
   <link rel="preload" href="{{ url_for('static', filename='vendor/lilita.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script type="importmap">{"imports": {"three": "{{ url_for('static', filename='vendor/three.min.js') }}"}}</script>
 </head>
-<body data-code="{{ code }}" data-avatars="{{ nb_avatars }}" data-theme="ville">
+<body data-code="{{ code }}" data-avatars="{{ nb_avatars }}" data-theme="ville" data-hote="{{ hote }}" data-jeu="{{ jeu }}">
   <canvas id="decor" aria-hidden="true"></canvas>
+
+  <div id="cadre"></div>
 
   <main id="entree">
     <header>
@@ -28,6 +30,15 @@
         </label>
       </div>
       <div id="avatars" role="group" aria-label="Choisis ton avatar"></div>
+      <div id="choix-jeu">
+        <div class="jeux" role="group" aria-label="Choisis le jeu">
+          <button type="button" data-jeu="marelle"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 7h26v26H7zM7 7l26 26M33 7 7 33M20 7v26M7 20h26" fill="none" stroke="currentColor" stroke-width="2"/><g fill="#ff6b4a"><circle cx="7" cy="7" r="5"/><circle cx="20" cy="20" r="5"/><circle cx="33" cy="33" r="5"/></g></svg>Marelle</button>
+          <button type="button" data-jeu="quiz"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="15"/><path d="M5 20h30M20 5c9 9 9 21 0 30M20 5c-9 9-9 21 0 30"/></g><path d="M28 3v14" stroke="#ff6b4a" stroke-width="3"/><path d="M28 3h11l-3 4 3 4H28z" fill="#ff6b4a"/></svg>Quiz</button>
+        </div>
+        <div id="modes" role="group" aria-label="Thème du quiz">
+          {% for cle, titre in modes.items() %}<button type="button" data-mode="{{ cle }}">{{ titre.split()[0] }}</button>{% endfor %}
+        </div>
+      </div>
       <button id="commencer" class="principal">Créer une partie</button>
     </form>
   </main>
@@ -39,6 +50,14 @@
     <div id="scene">
       <svg id="plateau" viewBox="0 0 300 300" aria-hidden="true"></svg>
       <div id="points"></div>
+      <section id="quiz" class="panneau" hidden>
+        <div id="quiz-entete"><span id="quiz-numero"></span><span id="quiz-genre"></span></div>
+        <div id="chrono"><i></i></div>
+        <h2 id="quiz-texte"></h2>
+        <img id="quiz-image" alt="Drapeau à reconnaître" hidden>
+        <div id="options"></div>
+        <p id="quiz-note" role="status"></p>
+      </section>
       <div id="invitation" class="panneau">
         <p>Envoie ce lien à la personne avec qui tu veux jouer.</p>
         <input id="lien" readonly aria-label="Lien d'invitation">
@@ -49,8 +68,8 @@
         <h2 id="fin-titre"></h2>
         <p id="fin-detail"></p>
         <button id="revanche" class="principal">Revanche</button>
-        <button id="fin-arreter" class="second">Arrêter la partie</button>
-        <button id="revoir" class="discret">Revoir le plateau</button>
+        <button id="autre-jeu" class="second"></button>
+        <div id="fin-liens"><button id="revoir" class="discret">Revoir le plateau</button><button id="fin-arreter" class="discret">Arrêter la partie</button></div>
       </div>
     </div>
 

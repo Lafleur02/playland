@@ -1,0 +1,130 @@
+# Une question par ligne : question | bonne réponse | faux | faux | faux | anecdote (facultative)
+# Sciences et nature
+Quelle planète est la plus proche du Soleil ?|Mercure|Vénus|Mars|La Terre|Une année sur Mercure ne dure que 88 jours terrestres.
+Quelle est la plus grande planète du système solaire ?|Jupiter|Saturne|Neptune|Uranus|Jupiter est plus massive que toutes les autres planètes réunies.
+Quelle planète tourne sur elle-même « couchée » sur le côté ?|Uranus|Saturne|Mars|Vénus|Son axe est incliné d'environ 98 degrés.
+Combien d'os compte le squelette d'un adulte ?|206|186|226|306|Un bébé en a davantage : certains se soudent en grandissant.
+Quel est le plus grand organe du corps humain ?|La peau|Le foie|Le cerveau|Les poumons|
+Quel organe produit l'insuline ?|Le pancréas|Le foie|La rate|Le rein|
+Quel gaz compose environ 78 % de l'air ?|L'azote|L'oxygène|Le gaz carbonique|L'argon|L'oxygène ne représente qu'environ 21 %.
+Quel est le symbole chimique de l'or ?|Au|Or|Ag|Go|Il vient du latin « aurum ».
+Quel métal est liquide à température ambiante ?|Le mercure|Le plomb|L'étain|Le zinc|
+Quel est l'élément chimique le plus léger ?|L'hydrogène|L'hélium|Le lithium|L'oxygène|C'est aussi le plus abondant de l'Univers.
+De quoi le diamant est-il fait ?|De carbone|De silicium|De quartz|De calcium|La mine de crayon, le graphite, est aussi du carbone.
+Quel animal terrestre est le plus rapide ?|Le guépard|Le lion|L'antilope|Le cheval|
+Quel est le plus gros animal ayant jamais vécu ?|La baleine bleue|Le mammouth|Le tyrannosaure|Le requin-baleine|Son cœur pèse plus de 100 kilos.
+Combien de cœurs possède une pieuvre ?|Trois|Un|Deux|Quatre|Son sang est bleu.
+Quel oiseau peut voler à reculons ?|Le colibri|Le martinet|Le perroquet|Le faucon|
+Quel est le seul mammifère capable de voler vraiment ?|La chauve-souris|L'écureuil volant|Le colugo|Le phalanger|Les autres ne font que planer.
+Combien de pattes a une araignée ?|Huit|Six|Dix|Douze|Les insectes, eux, en ont six.
+Comment appelle-t-on un animal qui mange des plantes et de la viande ?|Omnivore|Herbivore|Carnivore|Frugivore|
+Quel phénomène permet aux plantes de fabriquer leur nourriture avec la lumière ?|La photosynthèse|La fermentation|L'évaporation|La germination|
+Qui a formulé la théorie de la relativité ?|Albert Einstein|Isaac Newton|Galilée|Niels Bohr|
+Qui a découvert la pénicilline ?|Alexander Fleming|Louis Pasteur|Robert Koch|Edward Jenner|C'était en 1928, grâce à une moisissure oubliée.
+Quelle scientifique a reçu deux prix Nobel, en physique et en chimie ?|Marie Curie|Rosalind Franklin|Ada Lovelace|Lise Meitner|
+Qui a proposé la théorie de l'évolution par la sélection naturelle ?|Charles Darwin|Gregor Mendel|Carl von Linné|Georges Cuvier|
+Avec quel instrument mesure-t-on la pression de l'air ?|Un baromètre|Un thermomètre|Un anémomètre|Un hygromètre|
+Avec quoi mesure-t-on la force des séismes ?|La magnitude|Le décibel|Le nœud|Le pascal|
+À quelle température l'eau bout-elle au niveau de la mer ?|100 °C|90 °C|110 °C|120 °C|En haute montagne, elle bout à une température plus basse.
+Combien de temps la lumière du Soleil met-elle pour atteindre la Terre ?|Environ 8 minutes|Environ 8 secondes|Environ 8 heures|Environ 1 jour|
+Quel groupe sanguin est appelé « donneur universel » ?|O négatif|AB positif|A positif|B négatif|
+Quelle vitamine la peau fabrique-t-elle grâce au soleil ?|La vitamine D|La vitamine C|La vitamine A|La vitamine K|
+Comment s'appelle le premier homme à avoir voyagé dans l'espace ?|Youri Gagarine|Neil Armstrong|Buzz Aldrin|John Glenn|C'était le 12 avril 1961.
+En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?|1969|1959|1972|1965|
+# Géographie
+Quel est le plus grand océan du monde ?|L'océan Pacifique|L'océan Atlantique|L'océan Indien|L'océan Arctique|
+Quel est le plus grand pays du monde par la superficie ?|La Russie|Le Canada|La Chine|Les États-Unis|Elle s'étend sur onze fuseaux horaires.
+Quel est le plus petit pays du monde ?|Le Vatican|Monaco|Saint-Marin|Nauru|
+Quel est le plus grand désert chaud du monde ?|Le Sahara|Le Kalahari|Le désert de Gobi|Le désert d'Arabie|
+Quel est le plus haut sommet d'Afrique ?|Le Kilimandjaro|Le mont Kenya|Le mont Cameroun|Le Ruwenzori|Il culmine à 5 895 mètres, en Tanzanie.
+Quelle chaîne de montagnes sépare la France et l'Espagne ?|Les Pyrénées|Les Alpes|Les Carpates|Le Jura|
+Dans quelle chaîne de montagnes se trouve l'Everest ?|L'Himalaya|Les Andes|Le Caucase|Les Alpes|
+Quelle est la plus longue chaîne de montagnes sur terre ?|Les Andes|L'Himalaya|Les Rocheuses|Les Alpes|Elle mesure environ 7 000 kilomètres.
+Quel fleuve traverse Le Caire ?|Le Nil|Le Niger|Le Congo|Le Tigre|
+Quel fleuve traverse Paris ?|La Seine|La Loire|Le Rhône|La Garonne|
+Quel fleuve traverse Budapest, Vienne et Belgrade ?|Le Danube|Le Rhin|L'Elbe|La Volga|
+Quel fleuve a le plus grand débit du monde ?|L'Amazone|Le Nil|Le Congo|Le Mississippi|
+Quel fleuve d'Afrique coupe deux fois l'équateur ?|Le Congo|Le Nil|Le Niger|Le Zambèze|C'est aussi l'un des plus profonds du monde.
+Quel lac est le plus profond du monde ?|Le lac Baïkal|Le lac Tanganyika|Le lac Victoria|Le lac Supérieur|Il se trouve en Sibérie.
+Quel est le plus grand lac d'Afrique ?|Le lac Victoria|Le lac Tchad|Le lac Malawi|Le lac Tanganyika|
+Quel détroit sépare l'Espagne du Maroc ?|Gibraltar|Le Bosphore|Ormuz|Béring|Il ne fait que 14 kilomètres au plus étroit.
+Quel canal relie la mer Rouge à la Méditerranée ?|Le canal de Suez|Le canal de Panama|Le canal de Corinthe|Le canal de Kiel|
+Quelle est la plus grande île du monde ?|Le Groenland|Madagascar|Bornéo|La Nouvelle-Guinée|L'Australie est considérée comme un continent.
+Quelle ville est à cheval sur deux continents ?|Istanbul|Le Caire|Moscou|Athènes|
+Dans quel pays se trouve le Machu Picchu ?|Le Pérou|Le Mexique|Le Chili|La Bolivie|
+Dans quel pays se trouve la ville antique de Pétra ?|La Jordanie|L'Égypte|Le Liban|La Syrie|
+Dans quel pays se trouve le temple d'Angkor Vat ?|Le Cambodge|La Thaïlande|Le Viêt Nam|Le Laos|
+Dans quel pays se trouve le Taj Mahal ?|L'Inde|Le Pakistan|L'Iran|Le Bangladesh|C'est un tombeau construit pour une épouse aimée.
+Entre quels pays se trouvent les chutes Victoria ?|Zambie et Zimbabwe|Kenya et Tanzanie|Angola et Namibie|Mali et Niger|
+Dans quel pays peut-on visiter les églises creusées dans la roche de Lalibela ?|L'Éthiopie|Le Soudan|L'Égypte|L'Érythrée|
+Quel pays a la forme d'une botte ?|L'Italie|La Grèce|Le Portugal|La Croatie|
+Quel pays est surnommé « le pays du Soleil levant » ?|Le Japon|La Chine|La Corée du Sud|La Thaïlande|
+Quel pays est surnommé « l'Afrique en miniature » ?|Le Cameroun|Le Kenya|Le Sénégal|Le Ghana|On y trouve plage, forêt, montagne, savane et steppe.
+Quel pays africain n'a pas d'accès à la mer ?|Le Tchad|Le Bénin|Le Gabon|Le Togo|
+Quelle langue a le plus de locuteurs natifs dans le monde ?|Le mandarin|L'anglais|L'espagnol|L'hindi|
+Quelle est la langue officielle du Brésil ?|Le portugais|L'espagnol|Le brésilien|L'anglais|
+Quelle est la monnaie du Japon ?|Le yen|Le yuan|Le won|Le baht|
+Quelle est la monnaie du Royaume-Uni ?|La livre sterling|L'euro|Le dollar|La couronne|
+# Histoire
+En quelle année le mur de Berlin est-il tombé ?|1989|1991|1985|1979|
+En quelle année a commencé la Première Guerre mondiale ?|1914|1912|1918|1939|
+En quelle année s'est terminée la Seconde Guerre mondiale ?|1945|1944|1918|1950|
+En quelle année a débuté la Révolution française ?|1789|1799|1776|1815|
+En quelle année Christophe Colomb a-t-il atteint l'Amérique ?|1492|1515|1453|1592|
+Quel peuple a construit le Machu Picchu ?|Les Incas|Les Mayas|Les Aztèques|Les Olmèques|
+Quel volcan a détruit Pompéi ?|Le Vésuve|L'Etna|Le Stromboli|Le Santorin|C'était en l'an 79.
+Quelle reine d'Égypte a été proche de Jules César puis de Marc Antoine ?|Cléopâtre|Néfertiti|Hatchepsout|Néfertari|
+Quel pharaon a une tombe découverte presque intacte en 1922 ?|Toutânkhamon|Ramsès II|Khéops|Akhenaton|
+Quel empereur du Mali est célèbre pour son immense fortune en or ?|Mansa Moussa|Soundiata Keïta|Sonni Ali|Askia Mohammed|Son passage au Caire aurait fait baisser le cours de l'or.
+Quelle ville du Mali était un grand centre de savoir et de manuscrits ?|Tombouctou|Bamako|Gao|Ségou|
+Quelle bataille de 1896 a permis à l'Éthiopie de repousser l'Italie ?|Adoua|Isandlwana|Omdurman|Magdala|
+Qui fut le premier président noir d'Afrique du Sud ?|Nelson Mandela|Thabo Mbeki|Desmond Tutu|Jacob Zuma|Il a passé 27 ans en prison.
+Qui a prononcé le discours « I have a dream » ?|Martin Luther King|Malcolm X|Barack Obama|Rosa Parks|
+Quel premier président du Ghana a mené son pays à l'indépendance en 1957 ?|Kwame Nkrumah|Jomo Kenyatta|Julius Nyerere|Patrice Lumumba|
+Quel pays a offert la statue de la Liberté aux États-Unis ?|La France|Le Royaume-Uni|L'Italie|L'Espagne|
+Qui a perfectionné l'imprimerie à caractères mobiles en Europe vers 1450 ?|Gutenberg|Léonard de Vinci|Galilée|Copernic|
+Qui fut le premier président des États-Unis ?|George Washington|Abraham Lincoln|Thomas Jefferson|Benjamin Franklin|
+Dans quelle ville se trouve le siège principal de l'ONU ?|New York|Genève|Paris|Washington|
+Dans quelle ville se trouve le siège de l'Union africaine ?|Addis-Abeba|Nairobi|Abuja|Le Caire|
+Quel navire réputé insubmersible a coulé en 1912 ?|Le Titanic|Le Lusitania|Le Britannic|L'Olympic|
+Où les Jeux olympiques antiques avaient-ils lieu ?|À Olympie|À Athènes|À Sparte|À Delphes|
+# Arts et culture
+Qui a peint La Joconde ?|Léonard de Vinci|Michel-Ange|Raphaël|Botticelli|
+Qui a peint La Nuit étoilée ?|Vincent van Gogh|Claude Monet|Paul Cézanne|Paul Gauguin|
+Qui a peint Guernica ?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco de Goya|
+Qui a peint le plafond de la chapelle Sixtine ?|Michel-Ange|Léonard de Vinci|Raphaël|Le Caravage|
+Qui a écrit Les Misérables ?|Victor Hugo|Émile Zola|Honoré de Balzac|Gustave Flaubert|
+Qui a écrit Roméo et Juliette ?|William Shakespeare|Molière|Charles Dickens|Jean Racine|
+Qui a écrit Le Petit Prince ?|Antoine de Saint-Exupéry|Jules Verne|Marcel Pagnol|Albert Camus|
+Qui a écrit Vingt mille lieues sous les mers ?|Jules Verne|Alexandre Dumas|H. G. Wells|Victor Hugo|
+Qui a écrit « Une si longue lettre » ?|Mariama Bâ|Aminata Sow Fall|Calixthe Beyala|Léonora Miano|
+Qui a écrit « Le monde s'effondre » ?|Chinua Achebe|Wole Soyinka|Camara Laye|Mongo Beti|
+Qui a écrit « Une vie de boy » ?|Ferdinand Oyono|Mongo Beti|Camara Laye|Sembène Ousmane|C'est un classique de la littérature camerounaise, paru en 1956.
+Quel compositeur est devenu sourd ?|Beethoven|Mozart|Bach|Chopin|Il a composé sa neuvième symphonie sans pouvoir l'entendre.
+Combien de touches a un piano classique ?|88|76|96|100|
+Combien de cordes a une guitare classique ?|Six|Quatre|Cinq|Huit|
+De quel pays le reggae est-il originaire ?|La Jamaïque|Cuba|Le Brésil|Haïti|
+De quel pays le makossa est-il originaire ?|Le Cameroun|Le Congo|Le Nigeria|Le Gabon|
+Quel saxophoniste camerounais a chanté Soul Makossa ?|Manu Dibango|Richard Bona|Francis Bebey|Petit-Pays|
+De quel pays vient l'art de l'origami ?|Le Japon|La Chine|La Corée|L'Inde|
+Quel musée abrite La Joconde ?|Le Louvre|Le Prado|Les Offices|Le musée d'Orsay|
+# Sport, vie quotidienne et logique
+Combien de joueurs une équipe de football a-t-elle sur le terrain ?|11|10|9|12|
+Quel pays a accueilli la première Coupe du monde de football, en 1930 ?|L'Uruguay|Le Brésil|L'Italie|La France|Il l'a aussi gagnée.
+Quelle est la première équipe africaine à avoir joué un quart de finale de Coupe du monde ?|Le Cameroun|Le Sénégal|Le Ghana|Le Nigeria|C'était en Italie, en 1990.
+Combien de joueurs une équipe de basket a-t-elle sur le terrain ?|Cinq|Six|Sept|Quatre|
+Quelle distance court-on lors d'un marathon ?|42,195 km|40 km|45,5 km|38,195 km|
+Combien d'anneaux compte le drapeau olympique ?|Cinq|Quatre|Six|Sept|
+Dans quel sport utilise-t-on les mots « échec et mat » ?|Les échecs|Les dames|Le go|Le backgammon|
+Combien de cases a un échiquier ?|64|100|81|48|
+Combien de côtés a un hexagone ?|Six|Cinq|Sept|Huit|
+Combien font 15 % de 200 ?|30|15|20|35|
+Quel nombre s'écrit C en chiffres romains ?|100|50|500|1 000|
+Combien d'heures y a-t-il dans une semaine ?|168|148|172|186|
+Que signifie « www » au début d'une adresse Internet ?|World Wide Web|World Web Wire|Wide World Work|Web World Wide|
+Qui a inventé le Web en 1989 ?|Tim Berners-Lee|Bill Gates|Steve Jobs|Alan Turing|
+De quelle fève le chocolat est-il fait ?|Le cacao|Le café|La vanille|Le cola|
+Quel pays est le premier producteur mondial de cacao ?|La Côte d'Ivoire|Le Brésil|Le Cameroun|L'Équateur|
+De quelle plante vient la vanille ?|D'une orchidée|D'un palmier|D'un cactus|D'une fougère|
+Quelle épice est la plus chère du monde ?|Le safran|La cannelle|Le poivre|Le gingembre|Il faut environ 150 fleurs pour en obtenir un gramme.
+Quelle couleur obtient-on en mélangeant du bleu et du jaune ?|Le vert|L'orange|Le violet|Le marron|
