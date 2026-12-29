@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script type="importmap">{"imports": {"three": "{{ url_for('static', filename='vendor/three.min.js') }}"}}</script>
 </head>
-<body data-code="{{ code }}" data-avatars="{{ nb_avatars }}" data-theme="bois">
+<body data-code="{{ code }}" data-avatars="{{ nb_avatars }}" data-theme="ville">
   <canvas id="decor" aria-hidden="true"></canvas>
 
   <main id="entree">
@@ -63,6 +63,7 @@
 
     <section id="chat" class="panneau" aria-label="Discussion">
       <ul id="messages"><li class="vide">Dis bonjour à ton adversaire.</li></ul>
+      <p id="fermee" hidden>La partie est arrêtée, la discussion est fermée.</p>
       <div id="emojis"></div>
       <form id="envoi">
         <input id="texte" maxlength="120" placeholder="Écris un message" aria-label="Message" autocomplete="off" enterkeyhint="send">

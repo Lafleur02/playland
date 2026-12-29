@@ -1,8 +1,9 @@
 @font-face { font-family:Lilita; src:url(vendor/lilita.woff2) format('woff2'); font-display:swap; }
 
 :root { --nuit:#1b1440; --panneau:rgba(24,17,54,.86); --plein:#1d1545; --creux:#352a68; --texte:#fff7e8; --doux:#cfc4ee;
-  --miel:#ffc93c; --miel-ombre:#c4841a; --p0:#d8353b; --p1:#f3b52f; }
+  --miel:#ffc93c; --miel-ombre:#c4841a; --p0:#e8364f; --p1:#ffc93c; }
 /* chaque décor a ses couleurs de pions et de panneaux */
+[data-theme=bois]   { --p0:#d8353b; --p1:#f3b52f; }
 [data-theme=neon]   { --p0:#ff3fb4; --p1:#2fe6ff; --panneau:rgba(16,9,46,.88); --plein:#130b36; --creux:#2d1f6b; }
 [data-theme=sable]  { --p0:#2f3a4a; --p1:#fbf6ec; --panneau:rgba(16,58,68,.88); --plein:#133f4a; --creux:#1f6470; --doux:#c5e2e4; }
 [data-theme=cahier] { --p0:#d3222b; --p1:#3f7be0; --panneau:rgba(28,42,84,.9); --plein:#22336a; --creux:#33498a; --doux:#ccd7f5; }
@@ -30,7 +31,7 @@ input::placeholder { color:var(--doux); }
 /* ---- accueil ---- */
 #entree { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; }
 header { text-align:center; padding-top:8px; }
-h1 { font-size:clamp(3.4rem,18vw,5rem); color:#fff7e8; text-shadow:0 3px 0 #d8262f,0 6px 0 #8e1420,0 12px 22px rgba(20,8,50,.5); }
+h1 { font-size:clamp(3.4rem,18vw,5rem); color:#fff7e8; text-shadow:0 3px 0 #ff6b4a,0 6px 0 #a8324a,0 12px 22px rgba(20,8,50,.5); }
 #voeux { display:table; margin:16px auto 0; padding:5px 16px; border-radius:99px; background:rgba(40,14,70,.72); font-family:Lilita,sans-serif; font-size:1.2rem; color:var(--miel); }
 #fenetre { flex:1; min-height:250px; }
 #profil { display:grid; gap:12px; }
@@ -84,11 +85,11 @@ h1 { font-size:clamp(3.4rem,18vw,5rem); color:#fff7e8; text-shadow:0 3px 0 #d826
 #outils { display:flex; justify-content:center; gap:6px; margin:4px 0 10px; }
 #themes { display:flex; gap:4px; padding:4px; border-radius:18px; background:var(--panneau); }
 .outil,#themes button { min-width:44px; min-height:44px; padding:0; border-radius:14px; background:none; display:grid; place-items:center; }
-.outil { background:var(--panneau); width:50px; border-radius:18px; }
-#arreter { width:62px; } #arreter i { background:#ff5a5a; border:5px solid var(--creux); box-sizing:border-box; }
+.outil { background:var(--panneau); width:44px; border-radius:18px; }
+#arreter { width:54px; } #arreter i { background:#ff5a5a; border:5px solid var(--creux); box-sizing:border-box; }
 #outils i { width:24px; height:24px; border-radius:8px; }
-#arreter,#themes button { font-size:.8rem; gap:2px; color:var(--doux); padding:5px 0 3px; }
-#themes button { width:51px; }
+#arreter,#themes button { font-size:.75rem; gap:2px; color:var(--doux); padding:5px 0 3px; }
+#themes button { width:46px; min-width:0; font-size:.75rem; }
 #themes [aria-pressed=true] { background:var(--creux); color:var(--texte); }
 #revanche2 { margin:0 0 14px; }
 
@@ -107,6 +108,8 @@ h1 { font-size:clamp(3.4rem,18vw,5rem); color:#fff7e8; text-shadow:0 3px 0 #d826
 #messages p { margin:0; padding:8px 13px; border-radius:16px 16px 16px 4px; background:var(--creux); overflow-wrap:anywhere; min-width:0; }
 #messages .mien p { background:var(--miel); color:#3a2200; border-radius:16px 16px 4px 16px; }
 #messages .emoji p { background:none; padding:0 4px; font-size:2.3rem; line-height:1.1; }
+#messages .attente p { opacity:.55; }
+#fermee { margin:8px 0 2px; text-align:center; color:var(--doux); }
 #emojis { display:flex; justify-content:space-between; margin:8px 0; }
 #emojis button { background:var(--creux); width:44px; height:44px; padding:0; border-radius:50%; font-size:1.45rem; line-height:1; transition:transform .1s; }
 #emojis button:active { transform:scale(1.3); }

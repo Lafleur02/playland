@@ -200,7 +200,7 @@ def personnage(k):
             if not b.use_fake_user: coll.remove(b)
     P = bpy.data.objects.new("tete", None); sc.collection.objects.link(P)
     tete, col = visage(k)
-    peau = matiere(None, .42, sss=.18, attribut=True, bump=.06); unie = matiere(k["peau"], .45, sss=.18)
+    peau = matiere(None, .52, sss=.18, attribut=True, bump=.06); unie = matiere(k["peau"], .45, sss=.18)
     objet(tete, F8, peau, col, parent=P)
     avant = np.where(D8[:, 1] < -.15)[0]; kd = kdtree.KDTree(len(avant))
     for i, a in enumerate(avant): kd.insert((tete[a, 0], tete[a, 2], 0), i)
@@ -246,7 +246,7 @@ def personnage(k):
     elif c in ("haut", "afro"):
         pose(ligne(.60, .16, -.45), .02, poil, bosse=.006, grain=.03); vol = k.get("vol", .5)
         d, r, q = (np.sign(D8) * np.abs(D8) ** .55, (.74, .70, .50), (0, .06, .98)) if c == "haut" else (D8, (.92 + .45 * vol, .95 + .15 * vol, .75 + .5 * vol), (0, .24, .50))
-        bos = coque(np.zeros_like(D8), np.ones(len(D8)), 0, bosse=.07, grain=.085)
+        gr = k.get("grain", .085); bos = coque(np.zeros_like(D8), np.ones(len(D8)), 0, bosse=gr * .82, grain=gr)
         objet(bos[0] + d * np.array(r) + np.array(q), bos[1], poil, parent=P)
     elif c in ("chignon", "couettes"):
         pose(ligne(.60, .14, -.5), .045, poil, relief=.012 * np.abs(np.sin(np.arctan2(D8[:, 0], D8[:, 2] + .2) * 16)))
@@ -272,13 +272,35 @@ def personnage(k):
                 q = np.array([math.sin(a) * math.cos(el) * .82, -math.cos(a) * math.cos(el) * .95, math.sin(el) * 1.1]); w = q / np.linalg.norm(q)
                 t = np.linspace(0, 6 * math.pi, 70); h = t / t[-1]; e1 = np.cross(w, [.3, .5, .81]); e1 /= np.linalg.norm(e1); e2 = np.cross(w, e1)
                 rr = .125 * (1 - .75 * h); tubes([q + np.outer(h * .24, w) + np.outer(np.cos(t) * rr, e1) + np.outer(np.sin(t) * rr, e2)], [.055], poil, P)
-    elif c == "carre":
-        a = np.arctan2(D8[:, 0], -D8[:, 1]); pose(ligne(.60, -.02, -.6, .16), .16, poil, relief=.016 * np.abs(np.sin(a * 26)))
-        ls = []
-        for a in np.linspace(1.12, 2 * math.pi - 1.12, 70):
-            t = np.linspace(0, 1, 30); R = .90 + .24 * lisse(0, .35, t) - .06 * t
-            ls.append(np.c_[np.sin(a) * R * .86, -np.cos(a) * R * .93, .42 - 1.28 * t])
-        tubes(ls, [.075 * np.interp(np.linspace(0, 1, 30), [0, .9, 1], [1, 1, .6])] * 70, poil, P)
+    elif c in ("carre", "ondule", "spirales"):
+        a = np.arctan2(D8[:, 0], -D8[:, 1]); pose(ligne(.60, -.02, -.6, .16), .15, poil, relief=.016 * np.abs(np.sin(a * 26)) if c != "spirales" else None, bosse=.09 if c == "spirales" else 0, grain=.15)
+        ls, rs, L = [], [], k.get("long", 1.28); N, M = {"carre": (70, 30), "ondule": (80, 60), "spirales": (64, 130)}[c]
+        for a in np.linspace(1.10, 2 * math.pi - 1.10, N):
+            t = np.linspace(0, 1, M); R = .90 + .24 * lisse(0, .35, t) - .06 * t; ph = rng.random() * 6 if c == "spirales" else a * 2; l = L * (1 if c == "carre" else .88 + .2 * rng.random())
+            if c == "ondule": R = R + .055 * np.sin(t * 13 + ph) * lisse(.1, .4, t)
+            x, y, z = np.sin(a) * R * .86, -np.cos(a) * R * .93, .42 - l * t
+            if c == "spirales": q = t * 46 + ph; x, y = x + .062 * np.cos(q) * lisse(0, .2, t), y + .062 * np.sin(q) * lisse(0, .2, t)
+            ls.append(np.c_[x, y, z]); rs.append({"carre": .075, "ondule": .068, "spirales": .043}[c] * np.interp(t, [0, .85, 1], [1, 1, .45]))
+        tubes(ls, rs, poil, P)
+    elif c == "meche":
+        pose(ligne(.60, .16, -.45), .045, poil, relief=.012 * np.abs(np.sin(D8[:, 2] * 40)))
+        ls, rs = [], []
+        for j in range(110):
+            X = rng.uniform(-.50, .50); h = rng.uniform(.75, 1.1); t = np.linspace(0, 1, 24)
+            A, B, C = np.array([X, -.70 + .25 * abs(X), .70 - .22 * X ** 2]), np.array([X * 1.12 + .08, -.80, .98 + .42 * h]), np.array([X * 1.05 + .22, .35, 1.02 + .10 * h])
+            ls.append(np.outer((1 - t) ** 2, A) + np.outer(2 * t * (1 - t), B) + np.outer(t ** 2, C)); rs.append(.060 * np.interp(t, [0, .3, 1], [.8, 1, .35]))
+        tubes(ls, rs, poil, P)
+    elif c in ("casquette", "laine"):
+        tis = matiere(k["tissu"], .8, sheen=.25, bump=.12); pose(ligne(.60, .16, -.45), .02 if c == "casquette" else .05, poil, bosse=.01, grain=.04)
+        if c == "laine":
+            ang = np.arctan2(D8[:, 0], -D8[:, 1]); pose(ligne(.46, .22, -.15, .05), .14, tis, relief=.018 * np.abs(np.sin(ang * 34)) + .10 * lisse(.6, 1, D8[:, 2]))
+            t = np.linspace(0, 2 * math.pi, 280); q = np.array([[.90 * math.sin(a), -.99 * math.cos(a) + .03, .36 + .17 * math.cos(a)] for a in t]); tubes([q, q + [0, 0, .11]], [.075 + .012 * np.sin(t * 60)] * 2, tis, P)
+        else:
+            pose(ligne(.52, .34, .12, .05), .10, tis, relief=.06 * lisse(.5, .9, D8[:, 2])); boule((0, .02, 1.24), (.05, .05, .03), tis, P)
+            u, w = np.meshgrid(np.linspace(-1, 1, 41), np.linspace(0, 1, 14)); th = u * 1.05; R = .86 + .62 * w * np.sqrt(np.clip(1 - (u * .97) ** 2, 0, 1)) ** .8
+            v = np.c_[(np.sin(th) * .92 * (1 + .06 * w)).ravel(), (-np.cos(th) * R - .03).ravel(), (.60 - .16 * w - .20 * u ** 2).ravel()]
+            f = [[i * 41 + j, i * 41 + j + 1, (i + 1) * 41 + j + 1, (i + 1) * 41 + j] for i in range(13) for j in range(40)]
+            o = objet(v, f, matiere(k.get("visiere", k["tissu"]), .7), parent=P); md = o.modifiers.new("e", "SOLIDIFY"); md.thickness = .05; md.offset = 1
     elif c == "foulard":
         tis = matiere(image=tissu(*k["motif"]), rug=.75, sheen=.3); a = np.arctan2(D8[:, 0], D8[:, 2])
         pose(ligne(.50, .20, -.35, .06), .13, tis, relief=.045 * np.sin(D8[:, 2] * 15 + D8[:, 0] * 5))
@@ -300,6 +322,10 @@ def personnage(k):
             pl = 1 + .035 * np.sin(t * 7 + h * 5) + .02 * np.sin(t * 13 - h * 9); vs.append(np.c_[np.sin(t) * rx * pl, -np.cos(t) * ry * pl + dy, h + .12 * np.cos(t + h * 2)])
         n = 121; f = [[i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j] for i in range(6) for j in range(n - 1)]
         o = objet(np.vstack(vs), f, tis); o.modifiers.new("s", "SUBSURF").render_levels = 2
+    if k.get("casque"):
+        m = matiere(k["casque"], .3, coat=.5); t = np.linspace(-1.35, 1.35, 40); H = k.get("casque_h", 1.0)
+        tubes([np.c_[np.sin(t) * 1.02, 0 * t + .04, np.cos(t) * 1.27 * H - .05]], [.06], m, P)
+        for sg in (-1, 1): boule((sg * .97, .04, .0), (.13, .27, .31), m, P); boule((sg * .90, .04, .0), (.10, .25, .29), matiere("#24242c", .7), P); anneau((sg * 1.085, .04, 0), .15, .018, matiere("#ffffff", .3), P, "x", 1.15)
     # barbe
     if k.get("barbe"):
         x, y, z = tete.T; ax = np.abs(x); bord = np.interp(ax, [0, .22, .34, .5, .66, .8], [-.70, -.66, -.42, -.36, -.12, .22])
@@ -363,26 +389,26 @@ def lumieres(fond):
         q.rotation_euler = (-__import__("mathutils").Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 
 
-T, W, Z = "toghu", "wax", "zigzag"
+R_ = "rayures"
 AV = [
- dict(peau="#6b3f26", levre="#7a3a30", coiffe="degrade", rire=1, habit=("capuche", "#0f8a5f", "#f4f1ea"), fond="#ffc93c", pose=(0, 4, -8)),
- dict(femme=1, peau="#8a5434", levre="#b3273a", coiffe="foulard", motif=(W, ("#d8262f", "#ffc93c", "#143a7a")), rire=1, boucles="anneau", habit=("large", (W, ("#d8262f", "#ffc93c", "#143a7a")), "#ffc93c"), fond="#1f9e8f", pose=(0, -4, 8), machoire=.36),
- dict(peau="#4a2a1a", levre="#5f2f28", coiffe="bonnet", motif=(T, ("#16110f", "#f08a24", "#f4efe4")), barbe="courte", habit=("col", (T, ("#16110f", "#f08a24", "#f4efe4")), "#f08a24"), fond="#d9502e", pose=(0, 0, -6), machoire=.24),
- dict(femme=1, peau="#5c3421", levre="#8f2f3c", coiffe="tresses", perles=1, rire=1, boucles="perle", habit=("rond", "#f2b632", "#d9502e"), fond="#6a4bc4", pose=(0, 5, -9), machoire=.36),
- dict(peau="#96603c", levre="#9a5444", coiffe="locks", barbe="bouc", rire=1, habit=("rond", "#f4f1ea", "#143a7a"), fond="#2f7fd6", pose=(0, -4, 9)),
- dict(femme=1, peau="#7b4a2d", levre="#a53a3f", coiffe="afro", vol=.62, rire=1, boucles="anneau", habit=("large", (Z, ("#0e6f5c", "#ffc93c", "#f4f1ea")), "#ffc93c"), fond="#f28a3c", pose=(0, 4, 8), machoire=.38),
- dict(peau="#553120", levre="#6a352c", coiffe="court", cheveux="#d8d4ce", barbe="longue", lunettes="or", habit=("col", (T, ("#2a1450", "#ffc93c", "#f4efe4")), "#ffc93c"), fond="#3f8f5a", pose=(0, 0, 6), machoire=.22, nez=1.1),
- dict(femme=1, peau="#a56c45", levre="#b5493f", coiffe="chignon", ruban="#d8262f", lunettes="#1b1b22", carrees=1, rire=1, boucles="perle", habit=("costume", "#1f6f78", "#f2b632"), fond="#f2a0a8", pose=(0, -4, -8), machoire=.36),
- dict(peau="#3d2216", levre="#54291f", coiffe="haut", rire=1, habit=("rond", "#0f8a5f", "#ffc93c"), fond="#e8413c", pose=(0, 4, 8)),
- dict(femme=1, peau="#8f5a3a", levre="#a8433f", coiffe="voile", voile="#2b6cb0", habit=None, fond="#ffd27a", pose=(0, 3, -6), machoire=.36),
- dict(peau="#7a482c", levre="#85443a", coiffe="aucune", barbe="longue", habit=("costume", "#20283c", "#d8262f"), rire=1, fond="#58b6c9", pose=(0, 0, -8), machoire=.2),
- dict(femme=1, peau="#4b2b1c", levre="#7d2a35", coiffe="noeuds", rire=1, boucles="anneau", collier=["#ffc93c", "#d8262f"], habit=("rond", "#f4f1ea", "#d8262f"), fond="#19a37a", pose=(0, -5, 7), machoire=.38),
- dict(peau="#6a3d26", levre="#7a4034", coiffe="plaquees", queues=1, barbe="courte", habit=("capuche", "#23232b", "#ffc93c"), fond="#b58cf0", pose=(0, 4, -9)),
- dict(femme=1, peau="#6f4127", levre="#a32638", coiffe="carre", rire=1, boucles="perle", habit=("costume", "#c2263a", "#f4f1ea"), fond="#ffb84d", pose=(0, -4, 8), machoire=.36),
- dict(peau="#885233", levre="#8f4a3d", coiffe="afro", vol=.38, lunettes="#7a3b12", rire=1, habit=("col", (W, ("#143a7a", "#f4f1ea", "#f28a3c")), "#f4f1ea"), fond="#8ccf5a", pose=(0, 4, -8), machoire=.32),
- dict(femme=1, peau="#5a3322", levre="#7c3034", coiffe="foulard", motif=(T, ("#3b1d6e", "#ffc93c", "#f2f0ff")), boucles="perle", lunettes="or", cheveux="#8d8782", collier=["#ffc93c"], habit=("rond", (T, ("#3b1d6e", "#ffc93c", "#f2f0ff")), "#ffc93c"), fond="#ef6f8f", pose=(0, 0, -5), machoire=.28, joues=1.3),
- dict(femme=1, peau="#7f4c2f", levre="#a04842", coiffe="couettes", ruban="#ff5d8f", rire=1, habit=("rond", (Z, ("#ff8fb1", "#f4f1ea", "#ffc93c")), "#f4f1ea"), fond="#57c2e8", pose=(0, 5, 7), machoire=.26, joues=1.35, nez=.85),
- dict(peau="#4f2e1e", levre="#643228", coiffe="locks", long=1.7, cheveux="#2a160d", barbe="longue", habit=("col", (Z, ("#7a1f1f", "#ffc93c", "#0f8a5f")), "#ffc93c"), fond="#f5d34f", pose=(0, -4, 8), machoire=.24),
+ dict(peau="#c98d63", levre="#b0604e", coiffe="afro", vol=.22, grain=.15, cheveux="#3a2114", iris="#7a4a22", rire=1, habit=("capuche", "#12967a", "#f4f1ea"), fond="#ffc94a", pose=(0, 4, -8), nez=.9),
+ dict(femme=1, peau="#d6a077", levre="#c4483f", coiffe="spirales", long=1.45, cheveux="#5a331c", iris="#8a5a2a", rire=1, boucles="anneau", habit=("large", "#ff6b4a"), fond="#2aa79b", pose=(0, -4, 8), machoire=.36, nez=.85),
+ dict(peau="#6b3f28", levre="#7a4034", coiffe="casquette", tissu="#22315c", visiere="#ff6b4a", barbe="courte", habit=("capuche", "#e6d8c0", "#22315c"), fond="#8fb8ff", pose=(0, 0, -7), machoire=.24),
+ dict(femme=1, peau="#94603f", levre="#a5404a", coiffe="tresses", casque="#ff6b4a", rire=1, habit=("rond", "#f7f5f0", "#22222a"), fond="#7a5bd6", pose=(0, 5, -9), machoire=.36),
+ dict(peau="#e3a578", levre="#c47a68", coiffe="meche", cheveux="#5b3820", iris="#5f7d4a", barbe="courte", habit=("rond", "#2d3b55", "#2d3b55"), fond="#ff9d5c", pose=(0, -4, 8), nez=.85, levres=.8, machoire=.26),
+ dict(femme=1, peau="#b67a52", levre="#b54440", coiffe="afro", vol=.60, cheveux="#2b1810", rire=1, boucles="anneau", habit=("large", "#ffd047"), fond="#ef5b78", pose=(0, 4, 8), machoire=.38),
+ dict(peau="#b0744c", levre="#9c5848", coiffe="laine", tissu="#e0a02c", barbe="bouc", habit=("capuche", "#25252e", "#e0a02c"), fond="#55b6a4", pose=(0, 0, 7), machoire=.28),
+ dict(femme=1, peau="#e8ab80", levre="#cf5a55", coiffe="ondule", long=1.75, cheveux="#8d5a30", iris="#4d7f8f", lunettes="#1b1b22", carrees=1, rire=1, habit=("costume", "#2b8a8f", "#ffd047"), fond="#ffb3a0", pose=(0, -4, -8), machoire=.36, nez=.75, levres=.85),
+ dict(peau="#7f4d30", levre="#8a4a3e", coiffe="haut", rire=1, habit=("rond", "#e8443e", "#f7f5f0"), fond="#ffd98a", pose=(0, 4, 8)),
+ dict(femme=1, peau="#cf976c", levre="#b9534c", coiffe="voile", voile="#d98c86", iris="#5a3a1c", habit=None, fond="#8ecbd0", pose=(0, 3, -6), machoire=.36, nez=.85),
+ dict(peau="#c68a62", levre="#a5604f", coiffe="aucune", barbe="longue", cheveux="#3a2417", habit=("costume", "#26304a", "#ff6b4a"), rire=1, fond="#9fd37a", pose=(0, 0, -8), machoire=.2),
+ dict(femme=1, peau="#633923", levre="#8f3340", coiffe="court", cheveux="#d8a13c", rire=1, boucles="anneau", habit=("costume", "#3a3a46", "#f7f5f0"), fond="#ff7f6b", pose=(0, -5, 7), machoire=.38),
+ dict(peau="#b97c54", levre="#9c5747", coiffe="plaquees", queues=1, barbe="courte", habit=("capuche", "#8f7be8", "#f7f5f0"), fond="#ffc93c", pose=(0, 4, -9)),
+ dict(femme=1, peau="#e6ae7e", levre="#d04a50", coiffe="carre", cheveux="#15110f", iris="#2e1a10", rire=1, boucles="perle", habit=("costume", "#23232b", "#e8443e"), fond="#6fc3ea", pose=(0, -4, 8), machoire=.32, nez=.7, levres=.85, joues=1.2),
+ dict(peau="#d9a47c", levre="#b9675a", coiffe="afro", vol=.30, grain=.17, cheveux="#6a4022", iris="#6b7d3e", lunettes="#22222a", rire=1, habit=("col", "#f7f5f0", "#12967a"), fond="#b79af2", pose=(0, 4, -8), machoire=.32, nez=.85),
+ dict(femme=1, peau="#a56d48", levre="#a84a48", coiffe="afro", vol=.28, grain=.11, cheveux="#c9c4be", boucles="perle", lunettes="or", habit=("col", "#c23b5a", "#c23b5a"), rire=1, fond="#f7d9a8", pose=(0, 0, -5), machoire=.28, joues=1.3),
+ dict(femme=1, peau="#cb9066", levre="#c0564f", coiffe="couettes", ruban="#ff7fa5", cheveux="#3d2415", iris="#7a4a22", rire=1, habit=("capuche", "#ff9db8", "#f7f5f0"), fond="#57c2e8", pose=(0, 5, 7), machoire=.26, joues=1.35, nez=.8),
+ dict(peau="#dca982", levre="#b56a5a", coiffe="meche", cheveux="#17110e", iris="#4a2c16", barbe="courte", rire=1, habit=("col", (R_, ("#f7f5f0", "#2f5fae")), "#f7f5f0"), fond="#48b98a", pose=(0, -4, 8), machoire=.24, nez=1),
 ]
 
 if __name__ == "__main__":

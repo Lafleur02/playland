@@ -11,7 +11,7 @@ from game import CoupInterdit, Partie
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
-socketio = SocketIO(app, async_mode="threading")
+socketio = SocketIO(app, async_mode="threading", ping_interval=10, ping_timeout=10)
 
 DELAI_RETOUR = 60          # secondes pour revenir après une coupure
 DUREE_SALLE = 2 * 60 * 60  # une salle inutilisée est effacée après 2 h
@@ -102,6 +102,8 @@ def contexte():
     salle = salles.get(code)
     if salle:
         salle["vu"] = time.time()
+    else:
+        emit("perdu")
     return code, numero, salle
 
 
@@ -133,16 +135,29 @@ def revanche():
 
 
 @socketio.on("chat")
-def chat(texte):
+def chat(data):
+    """Renvoie True quand le message est bien arrivé : sinon le téléphone le renvoie."""
     with verrou:
         code, numero, salle = contexte()
         if not salle:
-            return
-        joueur, texte = salle["joueurs"][numero], propre(texte, 120)
-        if not texte or time.time() - joueur.get("dernier_message", 0) < 0.5:
-            return
-        joueur["dernier_message"] = time.time()
+            return False
+        if not isinstance(data, dict) or type(data.get("id")) is not int:
+            return True
+        joueur, texte = salle["joueurs"][numero], propre(data.get("texte"), 120)
+        if data["id"] <= joueur.get("dernier_message", 0) or not texte:
+            return True   # déjà reçu
+        if time.time() - joueur.get("heure_message", 0) < 0.15:
+            return False
+        joueur.update(dernier_message=data["id"], heure_message=time.time())
         socketio.emit("chat", {"numero": numero, "texte": texte}, to=code)
+        return True
+
+
+@socketio.on("ping_salle")
+def ping_salle():
+    with verrou:
+        contexte()
+    return True
 
 
 @socketio.on("arreter")

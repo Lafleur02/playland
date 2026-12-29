@@ -31,11 +31,11 @@ def test_voisins():
     assert VOISINS[0] == {1, 3, 4} and VOISINS[1] == {0, 2, 4} and len(VOISINS[4]) == 8
 
 
-def test_nul_apres_5_deplacements_chacun():
+def test_nul_apres_10_deplacements_chacun():
     p = Partie(); jouer(p, 0, 1, 2, 4, 7, 6)   # X: 0,2,7  O: 1,4,6
-    for _ in range(2):
+    for _ in range(5):
+        assert p.gagnant is None
         jouer(p, (7, 8), (4, 5), (8, 7), (5, 4))
-    jouer(p, (7, 8), (4, 5))
     assert p.gagnant == "nul" and p.etat()["restants"] == [0, 0]
 
 
@@ -60,7 +60,8 @@ def test_salles_independantes():
     paires = [paire("Paul", "Martin"), paire("Yvette", "Ivana"), paire("Miguel", "Cédric")]
     assert len({code for *_, code in paires}) == 3
     paul, martin, code = paires[0]
-    paul.emit("jouer", {"vers": 0}); paul.emit("chat", "salut")
+    paul.emit("jouer", {"vers": 0}); assert paul.emit("chat", {"id": 1, "texte": "salut"}, callback=True) is True
+    assert paul.emit("chat", {"id": 1, "texte": "salut"}, callback=True) is True   # renvoi : pas de doublon
     assert recu(martin, "chat") == [{"numero": 0, "texte": "salut"}]
     for x, y, autre in paires[1:]:
         assert x.get_received() == [] and y.get_received() == []

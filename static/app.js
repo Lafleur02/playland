@@ -4,10 +4,11 @@ const socket = io();
 const NB_AVATARS = Number(document.body.dataset.avatars);
 const LIGNES = [[0,2],[3,5],[6,8],[0,6],[1,7],[2,8],[0,8],[2,6]];
 const VOISINS = {0:[1,3,4],1:[0,2,4],2:[1,4,5],3:[0,4,6],4:[0,1,2,3,5,6,7,8],5:[2,4,8],6:[3,4,7],7:[4,6,8],8:[4,5,7]};
-const THEMES = { bois:['Bois','linear-gradient(135deg,#9a5a2b 50%,#1c2a63 50%)'], neon:['Néon','linear-gradient(135deg,#ff3fb4,#2fe6ff)'],
+const THEMES = { ville:['Ville','linear-gradient(135deg,#17a093 50%,#ff6b4a 50%)'], bois:['Bois','linear-gradient(135deg,#9a5a2b 50%,#1c2a63 50%)'], neon:['Néon','linear-gradient(135deg,#ff3fb4,#2fe6ff)'],
   sable:['Sable','linear-gradient(#29a9b8 40%,#e8bd82 40%)'], cahier:['Cahier','repeating-linear-gradient(#fdfdf8 0 4px,#8d9fe0 4px 5px)'] };
 
 let code = document.body.dataset.code;
+let dernierJeton = null, attente = [];
 let moi = null, etat = null, selection = null, avatar = 0, entre = false, finVue = false, minuterieFin;
 
 // ---- stockage (peut être bloqué en navigation privée) ----
@@ -15,7 +16,7 @@ const lire = (c) => { try { return localStorage.getItem(c); } catch { return nul
 const ecrire = (c, v) => { try { localStorage.setItem(c, v); } catch {} };
 
 // ---- profil ----
-const image = (n) => `/static/avatars/${n}.webp`;
+const image = (n) => `/static/avatars/${n}.webp?v=3`;
 function choisirAvatar(n) {
   avatar = n; $('portrait').src = image(n);
   [...$('avatars').children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
@@ -35,7 +36,7 @@ $('voeux').textContent = Date.now() < Date.parse('2027-01-01T00:00:00+01:00') ? 
 
 // ---- entrée dans une salle ----
 function entrer() {
-  socket.emit('entrer', { code, pseudo: $('pseudo').value, avatar, jeton: code ? lire('jeton-' + code) : null });
+  socket.emit('entrer', { code, pseudo: $('pseudo').value, avatar, jeton: code ? dernierJeton ?? lire('jeton-' + code) : null });
 }
 $('profil').onsubmit = (ev) => {
   ev.preventDefault(); sons.reveiller();
@@ -49,17 +50,18 @@ socket.on('disconnect', () => { if (entre) alerte('Connexion perdue, on te recon
 
 socket.on('bienvenue', (d) => {
   entre = true; code = d.code; moi = d.numero;
-  ecrire('jeton-' + code, d.jeton);
+  dernierJeton = d.jeton; ecrire('jeton-' + code, d.jeton);
   history.replaceState(null, '', '/s/' + code);
   $('lien').value = location.href;
-  if ($('jeu').hidden) { $('entree').hidden = true; $('jeu').hidden = false; scrollTo(0, 0); choisirTheme(lire('theme')); }
+  if ($('jeu').hidden) { $('entree').hidden = true; $('jeu').hidden = false; scrollTo(0, 0); choisirTheme(lire('decor')); }
 });
+socket.on('perdu', () => { if (entre) entrer(); });      // le serveur ne nous reconnaît plus : on se représente
 socket.on('introuvable', retourAccueil);
 socket.on('arretee', () => retourAccueil('Partie arrêtée.'));
 function retourAccueil(texte) {
   if (texte) alerte(texte);
   clearTimeout(minuterieFin); finVue = false; $('fin').hidden = true; if ($('confirmer').open) $('confirmer').close();
-  code = ''; entre = false; etat = null; selection = null; history.replaceState(null, '', '/');
+  code = ''; entre = false; etat = null; dernierJeton = null; attente = []; $('fermee').hidden = true; selection = null; history.replaceState(null, '', '/');
   $('messages').replaceChildren(creer('li', { className: 'vide', textContent: 'Dis bonjour à ton adversaire.' }));
   $('accroche').textContent = 'Ton pseudo'; $('commencer').textContent = 'Créer une partie';
   $('jeu').hidden = true; $('entree').hidden = false; scrollTo(0, 0); window.scene3d?.montrerAccueil();
@@ -83,16 +85,16 @@ $('inviter').onclick = async () => {
 // ---- décors et sons ----
 for (const [nom, [titre, fond]] of Object.entries(THEMES)) {
   const i = creer('i'); i.style.background = fond;
-  $('themes').append(creer('button', { type: 'button', id: 'theme-' + nom, onclick: () => choisirTheme(nom) }, i, titre));
+  $('themes').append(creer('button', { type: 'button', id: 'theme-' + nom, onclick: () => { ecrire('decor', nom); choisirTheme(nom); } }, i, titre));
 }
 function choisirTheme(nom) {
-  if (!Object.hasOwn(THEMES, nom || '')) nom = 'bois';
-  document.body.dataset.theme = nom; ecrire('theme', nom);
+  if (!Object.hasOwn(THEMES, nom || '')) nom = 'ville';
+  document.body.dataset.theme = nom;
   for (const n in THEMES) $('theme-' + n).setAttribute('aria-pressed', n === nom);
   if ($('jeu').hidden) return;
   window.scene3d?.montrerPlateau(nom); placerPoints(); if (etat) dessinerPlateau();
 }
-document.addEventListener('scene3d', () => choisirTheme(lire('theme')));
+document.addEventListener('scene3d', () => choisirTheme(lire('decor')));
 
 let avecSon = lire('son') !== 'non';
 function reglerSon() {
@@ -130,7 +132,7 @@ function bruiter(avant) {
 
 function afficher() {
   const p = etat.partie, complet = etat.joueurs.length === 2, parti = etat.parti !== null, fini = p.gagnant !== null || parti;
-  $('envoi').hidden = $('emojis').hidden = parti;
+  $('envoi').hidden = $('emojis').hidden = parti; $('fermee').hidden = !parti;
   $('joueurs').replaceChildren(...etat.joueurs.map((j, i) => {
     const d = creer('div', { className: `joueur j${i}` + (i !== moi ? ' adverse' : '') + (complet && !fini && p.tour === i ? ' actif' : '') + (j.present ? '' : ' absent') },
       creer('img', { src: image(j.avatar), alt: '' }),
@@ -211,22 +213,48 @@ function toucher(i) {
 
 // ---- discussion ----
 const EMOJIS = ['👏', '😂', '😎', '😮', '😢', '🔥'];
-for (const e of EMOJIS) $('emojis').append(creer('button', { type: 'button', textContent: e, onclick: () => socket.emit('chat', e) }));
+for (const e of EMOJIS) $('emojis').append(creer('button', { type: 'button', textContent: e, onclick: () => envoyer(e) }));
 $('envoi').onsubmit = (ev) => {
   ev.preventDefault();
-  if ($('texte').value.trim()) socket.emit('chat', $('texte').value);
-  $('texte').value = '';
+  if ($('texte').value.trim()) envoyer($('texte').value);
+  $('texte').value = ''; $('texte').focus();
 };
+// Le message s'affiche tout de suite, puis on le renvoie jusqu'à ce que le serveur confirme.
+let numeroMessage = Date.now();
+function envoyer(texte) {
+  const m = { id: ++numeroMessage, texte: texte.trim().slice(0, 120) };
+  m.bulle = afficherMessage(moi, m.texte); m.bulle.classList.add('attente');
+  attente.push(m); if (attente.length === 1) vidanger();
+}
+function vidanger() {
+  const m = attente[0]; if (!m || m.envoi) return;
+  m.envoi = true;
+  socket.timeout(5000).emit('chat', { id: m.id, texte: m.texte }, (panne, recu) => {
+    m.envoi = false; if (attente[0] !== m) return;
+    if (!panne && recu) { m.bulle.classList.remove('attente'); attente.shift(); return vidanger(); }
+    if (panne && socket.connected) { alerte('Connexion lente, ton message va repartir.'); socket.io.engine.close(); }   // ligne morte : on rouvre
+    setTimeout(vidanger, 700);
+  });
+}
+// Retour sur l'onglet (après WhatsApp par exemple) : on vérifie la ligne tout de suite
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !entre) return;
+  if (!socket.connected) socket.connect();
+  else socket.timeout(2500).emit('ping_salle', (panne) => { if (panne && socket.connected) socket.io.engine.close(); });
+});
 socket.on('chat', (m) => {
-  const j = etat?.joueurs[m.numero]; if (!j) return;
-  const mien = m.numero === moi, emoji = EMOJIS.includes(m.texte);
+  if (m.numero !== moi) { afficherMessage(m.numero, m.texte); sons.jouer('message'); }
+});
+function afficherMessage(numero, texte) {
+  const j = etat?.joueurs[numero], mien = numero === moi, emoji = EMOJIS.includes(texte); if (!j) return creer('li');
   $('messages').querySelector('.vide')?.remove();
-  $('messages').append(creer('li', { className: (mien ? 'mien' : '') + (emoji ? ' emoji' : '') }, creer('img', { src: image(j.avatar), alt: j.pseudo }), creer('p', { textContent: m.texte })));
+  const li = creer('li', { className: (mien ? 'mien' : '') + (emoji ? ' emoji' : '') }, creer('img', { src: image(j.avatar), alt: j.pseudo }), creer('p', { textContent: texte }));
+  $('messages').append(li);
   while ($('messages').children.length > 40) $('messages').firstChild.remove();
   $('messages').scrollTop = $('messages').scrollHeight;
-  if (!mien) sons.jouer('message');
-  if (emoji || !mien) envoler(m.numero, emoji ? m.texte : '💬');
-});
+  if (emoji || !mien) envoler(numero, emoji ? texte : '💬');
+  return li;
+}
 // La réaction s'envole depuis le portrait du joueur
 function envoler(numero, texte) {
   const r = document.querySelector(`.joueur.j${numero} img`)?.getBoundingClientRect(); if (!r) return;
