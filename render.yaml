@@ -3,8 +3,9 @@ services:
     name: playland
     runtime: python
     plan: free
+    healthCheckPath: /sante
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn -w 1 --threads 100 app:app
+    startCommand: gunicorn -w 1 --threads 300 app:app
     envVars:
       - key: SECRET_KEY
         generateValue: true

@@ -8,10 +8,13 @@ import time
 from flask import Flask, render_template, request
 from flask_socketio import SocketIO, emit, join_room, leave_room
 
+import reseau
+
 from game import CoupInterdit, Partie
 from ludo import MODES as MODES_LUDO, Ludo
 from quiz import DUREE, MODES, Quiz
 
+reseau.installer()
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 socketio = SocketIO(app, async_mode="threading", ping_interval=10, ping_timeout=10)
@@ -106,6 +109,12 @@ def accueil(code=""):
     hote = salle["joueurs"][0]["pseudo"] if salle and salle["joueurs"] else ""
     return render_template("index.html", code=code, nb_avatars=NB_AVATARS, modes={"quiz": MODES, "ludo": MODES_LUDO}, hote=hote,
                            jeu=salle["partie"].type if salle else "")
+
+
+@app.route("/sante")
+def sante():
+    """Render interroge cette page et redémarre le site s'il ne répond plus."""
+    return "ok"
 
 
 @app.after_request
