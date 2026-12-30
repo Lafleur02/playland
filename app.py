@@ -24,7 +24,7 @@ DUREE_SALLE = 2 * 60 * 60  # une salle inutilisée est effacée après 2 h
 MAX_SALLES = 500
 MAX_VUES = 5000             # questions de quiz retenues par joueur
 NB_AVATARS = 18
-LIMITES = {"marelle": (2, 2), "ludo": (1, 4), "quiz": (1, 8)}   # joueurs, minimum et maximum
+LIMITES = {"marelle": 2, "ludo": 4, "quiz": 8}   # nombre maximum de joueurs
 PAUSE_DEPART, PAUSE_SOLUTION = 3.5, 3.2   # quiz, en secondes
 
 salles = {}       # code -> salle : chaque salle est indépendante des autres
@@ -46,11 +46,18 @@ def questions_vues(salle):
 
 
 def places(salle):
-    return LIMITES[salle["partie"].type][1]
+    return LIMITES[salle["partie"].type]
 
 
 def presents(salle):
     return {i for i, j in enumerate(salle["joueurs"]) if j["sid"] is not None}
+
+
+def hote(salle):
+    """L'hôte est le premier arrivé. S'il part, ou reste absent une minute, c'est le suivant."""
+    restants = [(i, j) for i, j in enumerate(salle["joueurs"]) if not j.get("quitte")]
+    la = [i for i, j in restants if j["sid"] is not None or time.time() - j.get("depuis", 0) < DELAI_RETOUR]
+    return la[0] if la else restants[0][0] if restants else None
 
 
 def compter_victoire(salle):
@@ -109,7 +116,7 @@ def publier(code):
         "joueurs": [{"pseudo": j["pseudo"], "avatar": j["avatar"], "score": j["score"],
                      "present": j["sid"] is not None, "quitte": bool(j.get("quitte"))} for j in salle["joueurs"]],
         "partie": salle["partie"].etat(),
-        "parti": salle.get("parti"),
+        "hote": hote(salle),
     }, to=code)
 
 
@@ -260,7 +267,7 @@ def ludo(data):
             return
         partie, action = salle["partie"], data.get("action")
         if action == "demarrer":
-            if partie.commencee or numero != 0:
+            if partie.commencee or numero != hote(salle):
                 return
             lancer_ludo(salle)
             demarrer_boucle(code)
@@ -297,7 +304,7 @@ def demarrer():
     """L'hôte lance le quiz quand tout le monde est arrivé."""
     with verrou:
         code, numero, salle = contexte()
-        if salle and numero == 0 and salle["partie"].type == "quiz":
+        if salle and numero == hote(salle) and salle["partie"].type == "quiz":
             demarrer_quiz(code)
 
 
@@ -305,19 +312,22 @@ def demarrer():
 def revanche(data=None):
     """Nouvelle manche, avec le même jeu ou un autre."""
     with verrou:
-        code, _, salle = contexte()
+        code, numero, salle = contexte()
         if not salle or salle["partie"].gagnant is None:
             return
         data = data if isinstance(data, dict) else {}
         ancienne = salle["partie"]
         jeu = data.get("jeu", ancienne.type)
-        mini, maxi = LIMITES.get(jeu, LIMITES["marelle"])
-        if not mini <= sum(not j.get("quitte") for j in salle["joueurs"]) <= maxi:
+        restants = sum(not j.get("quitte") for j in salle["joueurs"])
+        if jeu not in LIMITES or restants > LIMITES[jeu]:
             return
+        if restants > 2 and numero != hote(salle):      # à plusieurs, l'hôte décide de la suite
+            return
+        depart_recent = restants < len(salle["joueurs"])
         retirer_partis(code, salle)
         salle["premier"] = 1 - salle["premier"]
         nouvelle_partie(salle, jeu, data.get("mode", getattr(ancienne, "mode", "mix")), salle["premier"])
-        if jeu == "ludo" == ancienne.type:
+        if jeu == "ludo" == ancienne.type and (restants > 1 or not depart_recent):
             lancer_ludo(salle)          # mêmes joueurs : on repart tout de suite
         publier(code)
         demarrer_boucle(code)
@@ -351,56 +361,63 @@ def ping_salle():
     return True
 
 
-@socketio.on("arreter")
-def arreter():
-    """Un joueur met fin à la rencontre : la salle est fermée pour les deux."""
+@socketio.on("quitter")
+def quitter():
+    """Le joueur s'en va, lui seul : la salle reste ouverte pour les autres."""
     with verrou:
         code, numero, salle = contexte()
         if not salle:
             return
         joueurs, partie = salle["joueurs"], salle["partie"]
-        autres = [j for i, j in enumerate(joueurs) if i != numero and not j.get("quitte")]
-        a_plusieurs = len(partie.sieges) > 2 if partie.type == "ludo" else partie.type == "quiz" and len(autres) >= 2
-        if autres and (a_plusieurs or (partie.type != "marelle" and not partie.commencee)):
-            # à plusieurs, les autres continuent (au Ludo, l'ordinateur prend la place)
-            joueurs[numero].update(sid=None, quitte=True, jeton=secrets.token_urlsafe(16))
-            if partie.type == "ludo":
-                partie.remplacer(numero)
-            else:
-                partie.verifier_tous(presents(salle))
-            leave_room(code)
-            del connexions[request.sid]
-            emit("arretee")
-            if not partie.commencee:
-                retirer_partis(code, salle)
-            return publier(code)
-        if len(autres) == 1 and partie.commencee and partie.gagnant is None and (partie.type != "ludo" or len(joueurs) == 2):
-            partie.gagnant = joueurs.index(autres[0])
-            autres[0]["score"] += 1
-        salle["parti"] = numero
+        joueurs[numero].update(sid=None, quitte=True, jeton=secrets.token_urlsafe(16))
+        del connexions[request.sid]
         leave_room(code)
-        emit("arretee")
+        emit("arretee", "Tu as quitté la partie.")
+        restants = [i for i, j in enumerate(joueurs) if not j.get("quitte")]
+        if not restants:
+            del salles[code]
+            return
+        if not partie.commencee:
+            retirer_partis(code, salle)
+        elif partie.gagnant is None:
+            if partie.type == "ludo" and len(partie.sieges) > 2:
+                partie.remplacer(numero)            # l'ordinateur prend la place
+            elif len(restants) == 1:
+                partie.gagnant = restants[0]
+                compter_victoire(salle)
+            elif partie.type == "quiz":
+                partie.verifier_tous(presents(salle))
         publier(code)
+
+
+@socketio.on("annuler")
+def annuler():
+    """L'hôte, et lui seul, ferme la salle pour tout le monde."""
+    with verrou:
+        code, numero, salle = contexte()
+        if not salle or numero != hote(salle):
+            return
+        pseudo = salle["joueurs"][numero]["pseudo"]
         for sid in [s for s, (c, _) in connexions.items() if c == code]:
+            socketio.emit("arretee", "Partie arrêtée pour tout le monde." if sid == request.sid
+                          else f"{pseudo} a arrêté la partie pour tout le monde.", to=sid)
+            leave_room(code, sid=sid, namespace="/")
             del connexions[sid]
-            if sid != request.sid:
-                leave_room(code, sid=sid, namespace="/")
         del salles[code]
 
 
-def forfait(code, numero, coupure):
+def absence(code, joueur, coupure):
+    """Une minute après une coupure : l'hôte change, et à deux l'autre joueur gagne."""
     socketio.sleep(DELAI_RETOUR)
     with verrou:
         salle = salles.get(code)
-        if not salle:
+        if not salle or joueur not in salle["joueurs"] or joueur["sid"] is not None or joueur["coupures"] != coupure:
             return
-        joueur, partie = salle["joueurs"][numero], salle["partie"]
-        adversaire = salle["joueurs"][1 - numero]
-        if joueur["sid"] is None and joueur["coupures"] == coupure and partie.gagnant is None \
-                and adversaire["sid"] is not None:
-            partie.gagnant = 1 - numero
-            adversaire["score"] += 1
-            publier(code)
+        partie, reste = salle["partie"], presents(salle)
+        if len(salle["joueurs"]) == 2 and partie.commencee and partie.gagnant is None and len(reste) == 1:
+            partie.gagnant = reste.pop()
+            compter_victoire(salle)
+        publier(code)
 
 
 @socketio.on("disconnect")
@@ -411,14 +428,11 @@ def depart(*_):
         if not salle or salle["joueurs"][numero]["sid"] != request.sid:
             return
         joueur = salle["joueurs"][numero]
-        joueur["sid"] = None
-        joueur["coupures"] += 1
+        joueur.update(sid=None, coupures=joueur["coupures"] + 1, depuis=time.time())
         publier(code)
         if salle["partie"].type == "quiz":
             salle["partie"].verifier_tous(presents(salle))
-        # Le chrono ne tourne que si la partie a commencé (envoyer le lien peut couper la connexion).
-        if len(salle["joueurs"]) == 2 and salle["partie"].commencee:
-            socketio.start_background_task(forfait, code, numero, joueur["coupures"])
+        socketio.start_background_task(absence, code, joueur, joueur["coupures"])
 
 
 if __name__ == "__main__":

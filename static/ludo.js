@@ -6,24 +6,16 @@ const vueLudo = () => LUDO.vue(etat.partie.sieges[monSiege()]?.couleur ?? 0);
 function installerLudo() { vuLudo = 0; siegesAffiches = null; window.scene3d?.montrerLudo(); }
 function quitterLudo() { clearTimeout(minuterieLudo); $('lancer').hidden = true; $('demarrer').hidden = true; $('chat').hidden = false; $('touches').replaceChildren(); $('joueurs').classList.remove('tablee'); }
 
-function detailArretLudo() {
-  const p = etat.partie, autres = etat.joueurs.filter((j, i) => i !== moi && !j.quitte).length;
-  if (!autres) return p.phase === 'salon' ? 'Ton lien d\'invitation ne marchera plus.' : 'La partie sera perdue.';
-  if (p.phase === 'salon' || p.gagnant !== null) return 'Les autres pourront continuer sans toi.';
-  return p.sieges.length > 2 ? 'Les autres continuent : l\'ordinateur jouera à ta place.' : `${etat.joueurs[1 - moi].pseudo} gagnera cette partie.`;
-}
-
 function afficherLudo() {
-  const p = etat.partie, parti = etat.parti !== null, salon = p.phase === 'salon', fini = p.gagnant !== null || parti, k = monSiege();
-  $('envoi').hidden = $('emojis').hidden = parti; $('fermee').hidden = !parti;
+  const p = etat.partie, salon = p.phase === 'salon', fini = p.gagnant !== null, k = monSiege();
   carteJoueurs(p, salon, fini);
-  $('chat').hidden = !salon && etat.joueurs.filter((j) => !j.quitte).length < 2 && !parti;      // seul contre l'ordinateur
+  $('chat').hidden = !salon && etat.joueurs.filter((j) => !j.quitte).length < 2;      // seul contre l'ordinateur
 
   // salon d'attente
-  $('invitation').hidden = !salon || parti; $('demarrer').hidden = moi !== 0;
-  const n = etat.joueurs.length, hote = etat.joueurs[0]?.pseudo;
+  $('invitation').hidden = !salon; $('demarrer').hidden = !jeSuisHote();
+  const n = etat.joueurs.length, hote = etat.joueurs[etat.hote]?.pseudo;
   $('inviter').hidden = n >= 4; $('inviter').className = 'principal'; $('demarrer').className = 'second';
-  $('invitation-texte').textContent = n >= 4 ? 'Vous êtes quatre, la table est complète.' : moi === 0 ? 'Envoie ce lien. On peut jouer jusqu\'à quatre.' : `${hote} va lancer la partie. Tu peux encore inviter quelqu'un.`;
+  $('invitation-texte').textContent = n >= 4 ? 'Vous êtes quatre, la table est complète.' : jeSuisHote() ? 'Envoie ce lien. On peut jouer jusqu\'à quatre.' : `${hote} va lancer la partie. Tu peux encore inviter quelqu'un.`;
   $('demarrer').textContent = n === 1 ? 'Jouer contre l\'ordinateur' : n === 3 ? 'Lancer à 3, plus l\'ordinateur' : `Lancer à ${n}`;
 
   // animation de ce qui vient de se passer
@@ -47,8 +39,7 @@ function afficherLudo() {
   // à qui de jouer
   const aMoi = !fini && !salon && p.tour === k, s = p.sieges[p.tour];
   let statut;
-  if (parti) statut = `${etat.joueurs[1 - moi]?.pseudo ?? 'L\'autre joueur'} a arrêté la partie`;
-  else if (salon) statut = n === 1 ? 'En attente de joueurs' : `${n} joueurs autour de la table`;
+  if (salon) statut = n === 1 ? 'En attente de joueurs' : `${n} joueurs autour de la table`;
   else if (p.gagnant !== null) statut = p.gagnant === moi ? 'Tu as gagné !' : `${p.sieges[p.siege_gagnant]?.pseudo ?? ''} a gagné`;
   else if (p.phase === 'passe') statut = aMoi ? `${p.de}, aucun pion ne peut bouger` : `${s.pseudo} fait ${p.de} et passe`;
   else if (aMoi) statut = p.phase === 'lancer' ? 'À toi : lance le dé' : `Tu as fait ${p.de} : choisis un pion`;
@@ -63,7 +54,7 @@ function afficherLudo() {
   if (aMoi && p.phase !== 'passe') minuterieLudo = setTimeout(() => activerLudo(k), Math.max(0, p.delai * 1000 - 120));
 
   if (!fini) { clearTimeout(minuterieFin); finVue = false; $('fin').hidden = $('revanche2').hidden = true; }
-  else if (!finVue) { finVue = true; minuterieFin = setTimeout(annoncerFin, parti ? 500 : 2300); }
+  else if (!finVue) { finVue = true; minuterieFin = setTimeout(annoncerFin, p.siege_gagnant === null ? 500 : 2300); }
 }
 
 function carteJoueurs(p, salon, fini) {
@@ -74,7 +65,7 @@ function carteJoueurs(p, salon, fini) {
     const j = etat.joueurs[s.joueur], arrives = s.pions?.filter((x) => x === 56).length;
     const d = creer('div', { className: `joueur j${s.joueur ?? 'x'}` + (q && liste.length === 2 ? ' adverse' : '') + (!salon && !fini && p.sieges[p.tour] === s ? ' actif' : '') + (j && !j.present ? ' absent' : '') },
       creer('img', { src: image(s.avatar), alt: '' }),
-      creer('div', {}, creer('b', { textContent: s.pseudo }), creer('small', { textContent: j && !j.present ? 'Hors ligne' : s.pions ? liste.length > 2 ? `${s.ordi ? 'Ordi ' : ''}${arrives}/${s.pions.length}` : `${arrives} sur ${s.pions.length} arrivé${arrives > 1 ? 's' : ''}` : s.joueur === moi ? 'Toi' : 'Prêt' })));
+      creer('div', {}, creer('b', { textContent: s.pseudo }), creer('small', { textContent: j && !j.present ? (j.quitte ? 'Parti' : 'Hors ligne') : s.pions ? liste.length > 2 ? `${s.ordi ? 'Ordi ' : ''}${arrives}/${s.pions.length}` : `${arrives} sur ${s.pions.length} arrivé${arrives > 1 ? 's' : ''}` : s.joueur === moi ? 'Toi' : 'Prêt' })));
     d.style.setProperty('--c', LUDO.COULEURS[s.couleur]);
     return d;
   }));
@@ -111,16 +102,14 @@ function dessinerLudo2d(choix = []) {
 }
 
 function annoncerFinLudo() {
-  const p = etat.partie, parti = etat.parti !== null, g = p.sieges[p.siege_gagnant], gagne = p.gagnant === moi;
+  const p = etat.partie, g = p.sieges[p.siege_gagnant], gagne = p.gagnant === moi;
   const classement = [...p.sieges].sort((a, b) => b.pions.reduce((x, y) => x + y, 0) - a.pions.reduce((x, y) => x + y, 0));
   const vainqueur = g ?? p.sieges.find((s) => s.joueur === p.gagnant) ?? classement[0];
   const img = creer('img', { src: image(vainqueur?.avatar ?? 0), alt: '' }); img.style.setProperty('--c', LUDO.COULEURS[vainqueur?.couleur ?? 0]);
   $('fin-portraits').replaceChildren(img);
   $('fin-titre').textContent = gagne ? 'Victoire !' : p.gagnant === null ? 'Fin de la partie' : `${vainqueur.pseudo} gagne`;
-  $('fin-detail').textContent = parti ? `${etat.joueurs[1 - moi]?.pseudo ?? 'L\'autre joueur'} a arrêté la partie.` : !g ? (gagne ? 'Ton adversaire est parti.' : 'Tu étais hors ligne.') : 'Classement : ' + classement.map((s, i) => `${i + 1}. ${s.pseudo}`).join(', ');
-  $('revoir').hidden = false; $('revanche').hidden = parti; $('fin-arreter').textContent = parti ? 'Retour à l\'accueil' : 'Arrêter la partie';
-  $('classement').hidden = true; proposerAutres('ludo', !parti);
-  $('fin').hidden = false; $('revanche2').hidden = true; (parti ? $('fin-arreter') : $('revanche')).focus({ preventScroll: true });
+  $('fin-detail').textContent = !g ? (gagne ? 'Ton adversaire est parti.' : 'Tu étais hors ligne.') : 'Classement : ' + classement.map((s, i) => `${i + 1}. ${s.pseudo}`).join(', ');
+  $('classement').hidden = true; $('revoir').hidden = false; suiteApresFin('ludo');
   if (gagne) for (let i = 0; i < 14; i++) setTimeout(() => volant(innerWidth * Math.random(), innerHeight * .1, ['🎉', '⭐', '🎊'][i % 3]), i * 90);
 }
 if (etat?.partie.type === 'ludo') afficher();

@@ -94,7 +94,7 @@ def test_ludo_depart_remplace_par_ordinateur():
     y.emit("ludo", {"action": "demarrer"}); assert not serveur.salles[code]["partie"].commencee     # seul l'hôte lance
     x.emit("ludo", {"action": "demarrer"}); p = serveur.salles[code]["partie"]; assert len(p.sieges) == 4
     assert recu(client(code, "D"), "introuvable")
-    x.emit("arreter"); assert code in serveur.salles and p.sieges[0]["ordi"]
+    x.emit("quitter"); assert code in serveur.salles and p.sieges[0]["ordi"]
     y.get_received(); p.gagnant = 1; y.emit("revanche", {})
     assert [j["pseudo"] for j in serveur.salles[code]["joueurs"]] == ["B", "C"]
     recus = y.get_received(); assert [m["args"][0] for m in recus if m["name"] == "numero"] == [0]
@@ -139,17 +139,46 @@ def test_troisieme_joueur_refuse_et_retour_du_joueur():
     assert recu(client(info["code"], "A", info["jeton"]), "bienvenue")[0]["numero"] == 0
 
 
-def test_arreter_donne_la_manche_et_ferme_la_salle():
+def test_quitter_ne_ferme_pas_la_salle():
     serveur.salles.clear()
     x, y, code = paire("A", "B")
     x.emit("jouer", {"vers": 0}); y.get_received(); x.get_received()
-    x.emit("arreter")
+    x.emit("quitter")
     etat = recu(y, "etat")[-1]
-    assert etat["parti"] == 0 and etat["partie"]["gagnant"] == 1 and etat["joueurs"][1]["score"] == 1
-    assert "arretee" in [m["name"] for m in x.get_received()] and code not in serveur.salles
-    for c in (x, y):   # chacun peut relancer une partie sans recharger la page
-        c.emit("entrer", {"code": "", "pseudo": "Z", "avatar": 1})
-        assert recu(c, "bienvenue")
+    assert etat["partie"]["gagnant"] == 1 and etat["joueurs"][1]["score"] == 1 and etat["joueurs"][0]["quitte"] and etat["hote"] == 1
+    assert "arretee" in [m["name"] for m in x.get_received()]
+    y.emit("revanche", {})                                                          # il attend quelqu'un d'autre, même lien
+    salle = serveur.salles[code]; assert [j["pseudo"] for j in salle["joueurs"]] == ["B"] and salle["partie"].gagnant is None
+    x.emit("entrer", {"code": "", "pseudo": "Z", "avatar": 1}); assert recu(x, "bienvenue")
+    z = client(code, "C"); assert recu(z, "bienvenue")[0]["numero"] == 1
+
+
+def test_seul_l_hote_arrete_pour_tous():
+    serveur.salles.clear()
+    x = serveur.socketio.test_client(serveur.app); x.emit("entrer", {"pseudo": "A", "avatar": 0, "jeu": "quiz", "mode": "mix"})
+    code = recu(x, "bienvenue")[0]["code"]; y, z, w = client(code, "B"), client(code, "C"), client(code, "D")
+    x.emit("demarrer"); p = serveur.salles[code]["partie"]
+    z.emit("annuler"); assert code in serveur.salles and p.gagnant is None                # un invité n'a pas ce droit
+    z.emit("quitter"); assert code in serveur.salles and p.gagnant is None                 # son départ ne concerne que lui
+    x.emit("quitter"); assert p.gagnant is None and serveur.hote(serveur.salles[code]) == 1   # B devient l'hôte
+    p.gagnant = 3; w.emit("quitter"); w.get_received(); y.get_received()
+    y.emit("annuler"); assert code not in serveur.salles and recu(y, "arretee")
+
+
+def test_a_plusieurs_l_hote_choisit_la_suite():
+    serveur.salles.clear()
+    x = serveur.socketio.test_client(serveur.app); x.emit("entrer", {"pseudo": "A", "avatar": 0, "jeu": "quiz"})
+    code = recu(x, "bienvenue")[0]["code"]; y, z = client(code, "B"), client(code, "C")
+    x.emit("demarrer"); p = serveur.salles[code]["partie"]; p.gagnant = 0
+    z.emit("revanche", {"jeu": "ludo"}); assert serveur.salles[code]["partie"] is p
+    x.emit("revanche", {"jeu": "ludo"}); assert serveur.salles[code]["partie"].type == "ludo"
+
+
+def test_hote_absent_une_minute(monkeypatch):
+    serveur.salles.clear(); monkeypatch.setattr(serveur, "DELAI_RETOUR", 0.1)
+    x, y, code = paire("A", "B"); s = serveur.salles[code]
+    x.disconnect(); assert serveur.hote(s) == 0
+    time.sleep(0.3); assert serveur.hote(s) == 1 and recu(y, "etat")[-1]["hote"] == 1
 
 
 def test_victoire_si_adversaire_absent(monkeypatch):
@@ -225,11 +254,11 @@ def test_quiz_a_huit(monkeypatch):
     x = serveur.socketio.test_client(serveur.app); x.emit("entrer", {"pseudo": "J0", "avatar": 0, "jeu": "quiz", "mode": "culture"})
     code = recu(x, "bienvenue")[0]["code"]; J = [x] + [client(code, f"J{i}") for i in range(1, 8)]
     assert recu(client(code, "J8"), "introuvable")
-    J[7].emit("arreter"); assert len(serveur.salles[code]["joueurs"]) == 7       # départ avant le début
+    J[7].emit("quitter"); assert len(serveur.salles[code]["joueurs"]) == 7       # départ avant le début
     x.emit("demarrer"); p = serveur.salles[code]["partie"]; assert recu(client(code, "tard"), "introuvable")
     for n in range(10):
         while not (p.numero == n and p.phase == "question"): time.sleep(0.005)
-        if n == 3: J[1].emit("arreter")                                            # part en route
+        if n == 3: J[1].emit("quitter")                                            # part en route
         if n == 5: J[2].disconnect()                                               # perd le réseau
         debut = time.time()
         for i in range(7):

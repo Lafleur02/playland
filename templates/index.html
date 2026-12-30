@@ -76,7 +76,7 @@
         <ol id="classement" hidden></ol>
         <button id="revanche" class="principal">Revanche</button>
         <div id="autres"></div>
-        <div id="fin-liens"><button id="revoir" class="discret">Revoir le plateau</button><button id="fin-arreter" class="discret">Arrêter la partie</button></div>
+        <div id="fin-liens"><button id="revoir" class="discret">Revoir le plateau</button><button id="fin-arreter" class="discret">Quitter</button></div>
       </div>
     </div>
 
@@ -84,13 +84,12 @@
     <div id="outils">
       <div id="themes" role="group" aria-label="Décor du plateau"></div>
       <button id="son" class="outil" aria-pressed="true" aria-label="Sons"></button>
-      <button id="arreter" class="outil"><i aria-hidden="true"></i>Arrêter</button>
+      <button id="arreter" class="outil"><i aria-hidden="true"></i>Quitter</button>
     </div>
     <button id="revanche2" class="principal" hidden>Revanche</button>
 
     <section id="chat" class="panneau" aria-label="Discussion">
       <ul id="messages"><li class="vide">Dis bonjour !</li></ul>
-      <p id="fermee" hidden>La partie est arrêtée, la discussion est fermée.</p>
       <div id="emojis"></div>
       <form id="envoi">
         <input id="texte" maxlength="120" placeholder="Écris un message" aria-label="Message" autocomplete="off" enterkeyhint="send">
@@ -100,9 +99,10 @@
   </main>
 
   <dialog id="confirmer" class="panneau" aria-labelledby="confirmer-titre">
-    <h2 id="confirmer-titre">Arrêter la partie ?</h2>
+    <h2 id="confirmer-titre">Quitter la partie ?</h2>
     <p id="confirmer-detail"></p>
-    <button id="confirmer-oui" class="second">Arrêter la partie</button>
+    <button id="confirmer-oui" class="second">Quitter, moi seulement</button>
+    <button id="confirmer-tous" class="second rouge" hidden>Arrêter pour tout le monde</button>
     <button id="confirmer-non" class="principal">Continuer à jouer</button>
   </dialog>
 
