@@ -9,7 +9,7 @@ const THEMES = { ville:['Ville','linear-gradient(135deg,#17a093 50%,#ff6b4a 50%)
 
 let code = document.body.dataset.code;
 let decorPose = false, typePose = null, dernierJeton = null, attente = [];
-let moi = null, etat = null, selection = null, avatar = 0, entre = false, finVue = false, minuterieFin;
+let moi = null, etat = null, selection = null, avatar = 0, entre = false, idSalle = null, finVue = false, minuterieFin;
 
 // ---- stockage (peut être bloqué en navigation privée) ----
 const lire = (c) => { try { return localStorage.getItem(c); } catch { return null; } };
@@ -58,7 +58,7 @@ function retenirQuestion(id) { const v = questionsVues().filter((x) => x !== id)
 
 // ---- entrée dans une salle ----
 function entrer() {
-  socket.emit('entrer', { code, jeu, mode, vues: dernierJeton ? undefined : questionsVues(), pseudo: $('pseudo').value, avatar, jeton: code ? dernierJeton ?? lire('jeton-' + code) : null });
+  socket.emit('entrer', { code, actuel: code && etat ? { jeu: etat.partie.type, mode: etat.partie.mode ?? null } : undefined, jeu, mode, vues: dernierJeton ? undefined : questionsVues(), pseudo: $('pseudo').value, avatar, jeton: code ? dernierJeton ?? lire('jeton-' + code) : null });
 }
 $('profil').onsubmit = (ev) => {
   ev.preventDefault(); sons.reveiller();
@@ -71,7 +71,11 @@ socket.on('connect', () => { if (entre) entrer(); });   // reconnexion automatiq
 socket.on('disconnect', () => { if (entre) alerte('Connexion perdue, on te reconnecte…'); });
 
 socket.on('bienvenue', (d) => {
-  entre = true; code = d.code; moi = d.numero;
+  if (etat && d.salle !== idSalle) {                     // le serveur a redémarré : même salle, partie neuve
+    const p = etat.partie, enCours = p.gagnant === null && (p.type === 'marelle' ? p.plateau.some((c) => c !== null) : p.phase !== 'attente' && p.phase !== 'salon');
+    oublierPartie(); if (enCours) alerte('Le serveur a redémarré. La salle est rouverte, vous pouvez relancer.');
+  }
+  idSalle = d.salle; entre = true; code = d.code; moi = d.numero;
   dernierJeton = d.jeton; ecrire('jeton-' + code, d.jeton);
   history.replaceState(null, '', '/s/' + code);
   $('lien').value = location.href;
@@ -81,13 +85,19 @@ socket.on('numero', (n) => { moi = n; });
 socket.on('perdu', () => { if (entre) entrer(); });      // le serveur ne nous reconnaît plus : on se représente
 socket.on('introuvable', retourAccueil);
 socket.on('arretee', retourAccueil);
+// Tant qu'on est dans une salle, on fait signe au serveur pour qu'il ne s'endorme pas
+setInterval(() => { if (entre) fetch('/sante').catch(() => {}); }, 240000);
+
+function oublierPartie() {
+  clearTimeout(minuterieFin); finVue = false; $('fin').hidden = $('revanche2').hidden = true; if ($('confirmer').open) $('confirmer').close();
+  etat = null; selection = null; arreterChrono(); question = null; typePose = null; minuteur(null, 1, false); quitterLudo();
+}
 function retourAccueil(texte) {
   if (texte) alerte(texte);
-  clearTimeout(minuterieFin); finVue = false; $('fin').hidden = true; if ($('confirmer').open) $('confirmer').close();
-  code = ''; entre = false; etat = null; dernierJeton = null; attente = []; selection = null; history.replaceState(null, '', '/');
+  oublierPartie(); code = ''; entre = false; dernierJeton = null; attente = []; history.replaceState(null, '', '/');
   $('messages').replaceChildren(creer('li', { className: 'vide', textContent: 'Dis bonjour !' }));
   $('accroche').textContent = 'Ton pseudo'; $('commencer').textContent = 'Créer une partie'; $('choix-jeu').hidden = false;
-  arreterChrono(); question = null; typePose = null; minuteur(null, 1, false); quitterLudo(); $('jeu').hidden = true; $('entree').hidden = false; scrollTo(0, 0); window.scene3d?.montrerAccueil();
+  $('jeu').hidden = true; $('entree').hidden = false; scrollTo(0, 0); window.scene3d?.montrerAccueil();
 }
 socket.on('erreur', alerte);
 

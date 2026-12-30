@@ -271,3 +271,24 @@ def test_quiz_a_huit(monkeypatch):
     x.emit("revanche", {"jeu": "marelle"}); assert serveur.salles[code]["partie"] is p      # trop nombreux pour la marelle
     x.emit("revanche", {}); q = serveur.salles[code]["partie"]
     assert q is not p and q.phase != "attente" and len(q.points) == 6
+
+
+def test_la_salle_survit_a_un_redemarrage():
+    serveur.salles.clear()
+    x = serveur.socketio.test_client(serveur.app); x.emit("entrer", {"pseudo": "A", "avatar": 0, "jeu": "ludo", "mode": "classique"})
+    code = recu(x, "bienvenue")[0]["code"]
+    serveur.salles.clear(); serveur.connexions.clear()                     # le serveur redémarre
+    y = client(code, "B"); assert recu(y, "bienvenue")                       # l'invité arrive même avant l'hôte
+    p = serveur.salles[code]["partie"]; assert p.type == "ludo" and p.mode == "classique"
+    x.emit("entrer", {"code": code, "pseudo": "A", "avatar": 0, "jeton": "ancien"}); assert recu(x, "bienvenue")[0]["numero"] == 1
+    y.emit("annuler"); assert recu(client(code, "C"), "introuvable")        # une salle arrêtée ne rouvre pas
+    assert recu(client("../nimporte", "C"), "introuvable")
+
+
+def test_une_salle_ou_l_on_attend_reste_ouverte():
+    serveur.salles.clear()
+    x = serveur.socketio.test_client(serveur.app); x.emit("entrer", {"pseudo": "A", "avatar": 0, "jeu": "quiz"})
+    code = recu(x, "bienvenue")[0]["code"]; serveur.salles[code]["vu"] -= 10 * 3600
+    with serveur.verrou: serveur.nettoyer()
+    assert code in serveur.salles
+    x.disconnect(); serveur.salles[code]["vu"] -= 10 * 3600; serveur.nettoyer(); assert code not in serveur.salles

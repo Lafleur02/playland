@@ -1,6 +1,7 @@
 """Serveur Playland : pages web + salles de jeu en temps réel."""
 import os
 import random
+import re
 import secrets
 import threading
 import time
@@ -20,13 +21,14 @@ app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 socketio = SocketIO(app, async_mode="threading", ping_interval=10, ping_timeout=10)
 
 DELAI_RETOUR = 60          # secondes pour revenir après une coupure
-DUREE_SALLE = 2 * 60 * 60  # une salle inutilisée est effacée après 2 h
+DUREE_SALLE = 6 * 60 * 60  # une salle vide est effacée après 6 h ; tant que quelqu'un attend, elle reste
 MAX_SALLES = 500
 MAX_VUES = 5000             # questions de quiz retenues par joueur
 NB_AVATARS = 18
 LIMITES = {"marelle": 2, "ludo": 4, "quiz": 8}   # nombre maximum de joueurs
 PAUSE_DEPART, PAUSE_SOLUTION = 3.5, 3.2   # quiz, en secondes
 
+fermees = {}      # codes des salles arrêtées volontairement : leur lien ne rouvre rien
 salles = {}       # code -> salle : chaque salle est indépendante des autres
 connexions = {}   # identifiant de connexion -> (code, numéro du joueur)
 verrou = threading.RLock()
@@ -34,6 +36,41 @@ verrou = threading.RLock()
 
 def nouvelle_partie(salle, jeu, mode, premier=0):
     salle["partie"] = Quiz(mode) if jeu == "quiz" else Ludo(mode) if jeu == "ludo" else Partie(premier)
+
+
+# Le lien dit à quel jeu il mène (q0-…, l1-…, m0-…) : si le serveur redémarre, il rouvre la même salle.
+JEUX_DU_LIEN = {"m0": ("marelle", None)}
+JEUX_DU_LIEN.update({f"q{i}": ("quiz", m) for i, m in enumerate(MODES)})
+JEUX_DU_LIEN.update({f"l{i}": ("ludo", m) for i, m in enumerate(MODES_LUDO)})
+
+
+def ouvrir_salle(code, jeu, mode):
+    salles[code] = {"id": secrets.token_urlsafe(6), "joueurs": [], "premier": 0, "vu": time.time()}
+    nouvelle_partie(salles[code], jeu, mode)
+
+
+def nouveau_code(jeu, mode):
+    debut = next((d for d, (j, m) in JEUX_DU_LIEN.items() if j == jeu and m == mode), {"quiz": "q0", "ludo": "l0"}.get(jeu, "m0"))
+    return f"{debut}-{secrets.token_urlsafe(6)}"
+
+
+def rouvrir(code, data):
+    """Le serveur a redémarré ou la salle a expiré : le lien la recrée, prête pour une nouvelle partie."""
+    if code in fermees or len(salles) >= MAX_SALLES or not re.fullmatch(r"([mql]\d-)?[\w-]{8}", code, re.ASCII):
+        return
+    actuel = data.get("actuel") if isinstance(data.get("actuel"), dict) else {}
+    if actuel.get("jeu") in LIMITES:
+        jeu, mode = actuel["jeu"], actuel.get("mode")       # le jeu auquel on jouait au moment de la coupure
+    else:
+        jeu, mode = JEUX_DU_LIEN.get(code[:2] if code[2:3] == "-" else "", (data.get("jeu"), data.get("mode")))
+    ouvrir_salle(code, jeu, mode if isinstance(mode, str) else None)
+
+
+def fermer(code):
+    del salles[code]
+    fermees[code] = True
+    while len(fermees) > 5000:
+        del fermees[next(iter(fermees))]
 
 
 def questions_vues(salle):
@@ -101,7 +138,7 @@ def surveiller(code, partie):
 
 def nettoyer():
     limite = time.time() - DUREE_SALLE
-    for code in [c for c, s in salles.items() if s["vu"] < limite]:
+    for code in [c for c, s in salles.items() if s["vu"] < limite and not presents(s)]:
         del salles[code]
 
 
@@ -132,7 +169,7 @@ def accueil(code=""):
 @app.route("/sante")
 def sante():
     """Render interroge cette page et redémarre le site s'il ne répond plus."""
-    return "ok"
+    return f"ok, {len(connexions)} en ligne"
 
 
 @app.after_request
@@ -159,9 +196,11 @@ def entrer(data):
         if not code:
             if len(salles) >= MAX_SALLES:
                 return emit("erreur", "Trop de parties en cours, réessaie plus tard.")
-            code = secrets.token_urlsafe(6)
-            salles[code] = {"joueurs": [], "premier": 0, "vu": time.time()}
-            nouvelle_partie(salles[code], data.get("jeu"), data.get("mode"))
+            jeu, mode = (v if isinstance(v, str) else None for v in (data.get("jeu"), data.get("mode")))
+            code = nouveau_code(jeu, mode)
+            ouvrir_salle(code, jeu, mode)
+        elif code not in salles:
+            rouvrir(code, data)
         salle = salles.get(code)
         if salle is None:
             return emit("introuvable", "Cette partie n'existe plus. Crées-en une nouvelle.")
@@ -182,7 +221,7 @@ def entrer(data):
         salle["vu"] = time.time()
         connexions[request.sid] = (code, numero)
         join_room(code)
-        emit("bienvenue", {"code": code, "numero": numero, "jeton": joueur["jeton"]})
+        emit("bienvenue", {"code": code, "numero": numero, "jeton": joueur["jeton"], "salle": salle["id"]})
         publier(code)
         demarrer_boucle(code)
         partie = salle["partie"]
@@ -375,7 +414,7 @@ def quitter():
         emit("arretee", "Tu as quitté la partie.")
         restants = [i for i, j in enumerate(joueurs) if not j.get("quitte")]
         if not restants:
-            del salles[code]
+            fermer(code)
             return
         if not partie.commencee:
             retirer_partis(code, salle)
@@ -403,7 +442,7 @@ def annuler():
                           else f"{pseudo} a arrêté la partie pour tout le monde.", to=sid)
             leave_room(code, sid=sid, namespace="/")
             del connexions[sid]
-        del salles[code]
+        fermer(code)
 
 
 def absence(code, joueur, coupure):
@@ -428,6 +467,7 @@ def depart(*_):
         if not salle or salle["joueurs"][numero]["sid"] != request.sid:
             return
         joueur = salle["joueurs"][numero]
+        salle["vu"] = time.time()
         joueur.update(sid=None, coupures=joueur["coupures"] + 1, depuis=time.time())
         publier(code)
         if salle["partie"].type == "quiz":
