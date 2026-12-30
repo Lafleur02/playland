@@ -1,0 +1,382 @@
+# Questions « détente » : musique récente, basket, Cameroun.
+# === genre            change de thème (mêmes noms que MODES dans quiz.py)
+# [question A][question B]  puis « A|B » ou « A|B|autres réponses justes, à ne pas proposer comme fausses »
+#                      « titre~précision » : la précision s'affiche après le titre
+# [libre]              puis « question | bonne réponse | faux | faux | faux | anecdote »
+# Une étoile au début : très connu, proposé plus souvent.
+
+=== musique
+[Qui chante « {} » ?][Laquelle de ces chansons est de {} ?]
+# Rap, pop et afro en français
+*Gasolina~avec Rsko|Tiakola|Rsko
+*Meuda|Tiakola
+*Mode AV~avec Niska et Gazo|Tiakola|Niska,Gazo
+Meridian~avec Dave|Tiakola
+*Est-ce que tu m'aimes ?|Gims
+*Sapés comme jamais~avec Niska|Gims|Niska
+Caméléon|Gims
+La Même~avec Vianney|Gims
+*Ninao|Gims
+*Ciel|Gims
+Sois pas timide|Gims
+Spider~avec Dystinct|Gims
+*Djadja|Aya Nakamura
+*Pookie|Aya Nakamura
+*Copines|Aya Nakamura
+Jolie nana|Aya Nakamura
+Doudou|Aya Nakamura
+*Reine|Dadju
+Jaloux|Dadju
+Bob Marley|Dadju|Tiakola
+Grand Bain~avec Ninho|Dadju|Ninho
+*Le Temps|Tayc
+*N'y pense plus|Tayc
+D O D O|Tayc
+*Lettre à une femme|Ninho
+La vie qu'on mène|Ninho
+Jefe|Ninho
+Macarena~sortie en 2017|Damso
+Feu de bois|Damso
+*Tchikita|Jul
+Toto et Ninetta|Jul
+En feu|Soprano
+Le diable ne s'habille plus en Prada|Soprano
+À nos héros du quotidien|Soprano
+*Réseaux|Niska
+Médicament~avec Booba|Niska|Booba
+*Ramenez la coupe à la maison|Vegedream
+Joli bébé~avec Niska|Naza|Niska
+Bazardée|KeBlack
+Mood|KeBlack
+Melrose Place|KeBlack
+Die|Gazo
+Haine & Sex|Gazo
+Bolide allemand|SDM
+Cartier Santos|SDM
+DKR|Booba
+Petite fille|Booba
+Au DD|PNL
+À l'ammoniaque|PNL
+Basique|Orelsan
+L'odeur de l'essence|Orelsan
+Dommage|Bigflo & Oli
+*Santé|Stromae
+*L'enfer|Stromae
+*Balance ton quoi|Angèle
+Bruxelles je t'aime|Angèle
+Mon amour~sortie en 2023|Slimane
+La grenade|Clara Luciani
+*4 Kampé|Joé Dwèt Filé
+Chocolat|Lartiste
+Voilà|Barbara Pravi
+Feel Good|Charlotte Cardin
+*Yo Pe|Innoss'B
+*Eloko Oyo|Fally Ipupa
+Mayday|Fally Ipupa
+Moto moto|DJ Arafat
+Téré Téré|Toofan
+[Qui chante « {} » ?][Laquelle de ces chansons est de {} ?]
+# Afrobeats et tubes africains
+*Calm Down|Rema
+Dumebi|Rema
+*Last Last|Burna Boy
+*On the Low|Burna Boy
+Ye|Burna Boy
+*Essence~avec Tems|Wizkid|Tems
+Come Closer~avec Drake|Wizkid
+Joro|Wizkid
+*Fall|Davido
+If|Davido
+*Unavailable~avec Musa Keys|Davido
+Fem|Davido
+*Love Nwantiti|CKay
+*Rush|Ayra Starr
+Love Me JeJe|Tems
+Lonely at the Top|Asake
+Soso|Omah Lay
+*Pana|Tekno
+*Peru|Fireboy DML
+*Buga~avec Tekno|Kizz Daniel|Tekno
+Leg Over|Mr Eazi
+Mad Over You|Runtown
+Ku Lo Sa|Oxlade
+*Water~sortie en 2023|Tyla
+*Jerusalema~avec Nomcebo Zikode|Master KG
+Kwaku the Traveller|Black Sherif
+Laho|Shallipopi
+Shake It to the Max|Moliy
+Jeje|Diamond Platnumz
+[Qui chante « {} » ?][Laquelle de ces chansons est de {} ?]
+# Tubes internationaux
+*Despacito~avec Daddy Yankee|Luis Fonsi|Daddy Yankee,Justin Bieber
+*Gasolina~sortie en 2004|Daddy Yankee
+Dura|Daddy Yankee
+*Shape of You|Ed Sheeran
+Bad Habits|Ed Sheeran
+*One Dance|Drake
+*God's Plan|Drake
+Hotline Bling|Drake
+In My Feelings|Drake
+*Blinding Lights|The Weeknd
+*Starboy|The Weeknd
+*Bad Guy|Billie Eilish
+Birds of a Feather|Billie Eilish
+New Rules|Dua Lipa
+Levitating|Dua Lipa
+*Flowers|Miley Cyrus
+*As It Was|Harry Styles
+Watermelon Sugar|Harry Styles
+Anti-Hero|Taylor Swift
+Look What You Made Me Do|Taylor Swift
+7 Rings|Ariana Grande
+Thank U, Next|Ariana Grande
+Drivers License|Olivia Rodrigo
+*Old Town Road|Lil Nas X
+Rockstar~avec 21 Savage|Post Malone
+*This Is America|Childish Gambino
+*Humble|Kendrick Lamar
+*Not Like Us|Kendrick Lamar
+Bodak Yellow|Cardi B
+*Havana|Camila Cabello
+*Espresso|Sabrina Carpenter
+*APT.~avec Bruno Mars|Rosé|Bruno Mars
+24K Magic|Bruno Mars
+That's What I Like|Bruno Mars
+Die with a Smile~avec Bruno Mars|Lady Gaga|Bruno Mars
+Shallow~avec Bradley Cooper|Lady Gaga
+*Dynamite~sortie en 2020|BTS
+Butter|BTS
+*Sorry~sortie en 2015|Justin Bieber
+Peaches|Justin Bieber
+*Work~avec Drake|Rihanna|Drake
+Lift Me Up~du film Black Panther 2|Rihanna
+Formation|Beyoncé
+Texas Hold 'Em|Beyoncé
+Easy on Me|Adele
+*Dance Monkey|Tones and I
+Someone You Loved|Lewis Capaldi
+Believer~sortie en 2017|Imagine Dragons
+*Tití me preguntó|Bad Bunny
+DtMF|Bad Bunny
+*Mi Gente~avec Willy William|J Balvin|Beyoncé
+Tusa~avec Nicki Minaj|Karol G
+*Sicko Mode|Travis Scott|Drake
+Goosebumps|Travis Scott|Kendrick Lamar
+Lucid Dreams|Juice WRLD
+Moonlight|XXXTentacion
+Paint the Town Red|Doja Cat
+Kill Bill|SZA
+Closer~avec Halsey|The Chainsmokers
+Cheap Thrills|Sia
+Faded|Alan Walker
+Ordinary|Alex Warren
+[Qui chante « {} » ?][Laquelle de ces chansons est de {} ?]
+# Cameroun
+*Coller la petite|Franko
+*Calée|Daphné
+*Jusqu'à la gare|Daphné
+*Do le dab|Tenor
+*Mimbayeur|Blanche Bailly
+Mon homme|Blanche Bailly
+*Le gars-là est laid|Mink's
+Paye ma chose|Mink's
+*Ça sort comme ça sort|Maahlox
+Tuer pour tuer|Maahlox
+*Hein père|Stanley Enow
+*On va gérer|Mr Leo
+Jamais jamais|Mr Leo
+Je serai là|Locko
+Anita|Salatiel
+*La sauce|Reniss
+*People~sortie en 2022|Libianca
+*Paolo~avec Longue Longue|Ko-C|Longue Longue
+Deux œufs spaghetti|Ko-C
+Chacun sa chance|Krys M
+Qui croira verra|Krys M
+Wolowoss|Mimie
+Tchokolo|X-Maleya
+Ayo Africa|Longue Longue
+[libre]
+*Quel chanteur est surnommé « le Mawashi » ou « Meugui » ?|Gims|Dadju|Ninho|Soprano|
+*Quel groupe Gims a-t-il quitté pour chanter en solo ?|Sexion d'Assaut|113|IAM|PNL|
+*Quel est le lien de famille entre Gims et Dadju ?|Ils sont frères|Ils sont cousins|Père et fils|Aucun|
+Dans quel groupe Tiakola a-t-il débuté ?|4Keus|PNL|L2B|Sexion d'Assaut|
+Comment s'appelle le premier album solo de Tiakola ?|Mélo|Reine|Ipséité|Civilisation|Il est sorti en mai 2022.
+*De quelle ville vient le rappeur Jul ?|Marseille|Paris|Lyon|Lille|
+*De quel pays vient Stromae ?|La Belgique|La France|La Suisse|Le Canada|
+*De quel pays vient Burna Boy ?|Le Nigeria|Le Ghana|L'Afrique du Sud|Le Kenya|
+De quel pays vient Tyla, la chanteuse de « Water » ?|L'Afrique du Sud|Le Nigeria|Le Ghana|L'Ouganda|
+*De quel pays vient l'amapiano ?|L'Afrique du Sud|Le Nigeria|La RD Congo|Le Cameroun|
+*De quel pays vient le coupé-décalé ?|La Côte d'Ivoire|Le Cameroun|Le Sénégal|Le Togo|
+*De quelle île vient Bad Bunny ?|Porto Rico|Cuba|La Jamaïque|Haïti|
+*De quelle île vient Rihanna ?|La Barbade|La Jamaïque|Porto Rico|Trinidad|
+*De quel pays vient Drake ?|Le Canada|Les États-Unis|Le Royaume-Uni|L'Australie|
+De quel pays vient Shakira ?|La Colombie|Le Mexique|L'Espagne|Le Brésil|
+*De quel pays vient le groupe BTS ?|La Corée du Sud|Le Japon|La Chine|La Thaïlande|
+*Qui est le mari de Beyoncé ?|Jay-Z|Drake|Usher|Kanye West|
+Quel rappeur s'appelle Marshall Mathers dans la vie ?|Eminem|50 Cent|Drake|Snoop Dogg|
+*Quel chanteur est surnommé « The King of Pop » ?|Michael Jackson|Prince|Usher|Elvis Presley|
+*Quelle chanteuse a chanté « Hymne à l'amour » à l'ouverture des Jeux de Paris 2024 ?|Céline Dion|Aya Nakamura|Lady Gaga|Lara Fabian|
+Avec quelle garde Aya Nakamura a-t-elle dansé à l'ouverture des Jeux de Paris 2024 ?|La Garde républicaine|La Garde suisse|La Garde royale|La Garde civile|
+*Quelle chanson de Vegedream a accompagné la victoire des Bleus en 2018 ?|Ramenez la coupe à la maison|Magic in the Air|Waka Waka|Réseaux|
+*Quel chanteur congolais est surnommé « l'Aigle » ?|Fally Ipupa|Innoss'B|Koffi Olomidé|Ferre Gola|
+Quel était le surnom de DJ Arafat, star du coupé-décalé ?|Le Daïshikan|Le Mopao|Le Mawashi|L'Aigle|
+
+=== basket
+[Dans quelle ville jouent les {} ?][Quelle équipe NBA joue dans cette ville : {} ?]
+*Lakers|Los Angeles
+*Bulls|Chicago
+*Celtics|Boston
+*Knicks|New York
+*Heat|Miami
+*Spurs|San Antonio
+Raptors|Toronto
+Rockets|Houston
+Mavericks|Dallas
+Suns|Phoenix
+*Warriors|San Francisco
+Bucks|Milwaukee
+76ers|Philadelphie
+Nuggets|Denver
+Hawks|Atlanta
+Cavaliers|Cleveland
+Pistons|Détroit
+Grizzlies|Memphis
+Magic|Orlando
+Thunder|Oklahoma City
+[Quelle équipe a gagné le titre NBA en {} ?][-]
+2016|Cleveland
+2018|Golden State
+2019|Toronto
+2020|Les Lakers
+2021|Milwaukee
+2022|Golden State
+2023|Denver
+2024|Boston
+2025|Oklahoma City
+*2026|New York
+[De quel pays vient ce basketteur : {} ?][Quel basketteur vient de ce pays : {} ?]
+*LeBron James|Les États-Unis
+*Tony Parker|La France
+*Victor Wembanyama|La France
+Rudy Gobert|La France
+Luka Dončić|La Slovénie
+Nikola Jokić|La Serbie
+*Giannis Antetokounmpo|La Grèce|Le Nigeria
+Dirk Nowitzki|L'Allemagne
+*Joel Embiid|Le Cameroun|La France,Les États-Unis
+*Pascal Siakam|Le Cameroun
+Hakeem Olajuwon|Le Nigeria|Les États-Unis
+Dikembe Mutombo|La RD Congo|Les États-Unis
+Pau Gasol|L'Espagne
+Yao Ming|La Chine
+Shai Gilgeous-Alexander|Le Canada
+[libre]
+*Quel joueur est surnommé « King James » ?|LeBron James|Michael Jordan|Kevin Durant|James Harden|
+*Quel numéro Michael Jordan portait-il aux Chicago Bulls ?|23|10|7|30|
+*Quel joueur est célèbre pour ses tirs à trois points ?|Stephen Curry|Shaquille O'Neal|Rudy Gobert|Joel Embiid|Il est le recordman des paniers à trois points en NBA.
+*Quel joueur était surnommé « Black Mamba » ?|Kobe Bryant|LeBron James|Allen Iverson|Magic Johnson|
+Avec quelle équipe Kobe Bryant a-t-il fait toute sa carrière NBA ?|Les Lakers|Les Bulls|Les Celtics|Les Spurs|
+*Combien de points vaut un lancer franc ?|Un|Deux|Trois|Quatre|
+*Combien de points vaut un panier marqué de très loin ?|Trois|Deux|Quatre|Cinq|
+*Combien de points vaut un dunk ?|Deux|Un|Trois|Quatre|
+*Comment appelle-t-on un panier où le joueur écrase le ballon dans le cercle ?|Un dunk|Un lob|Un rebond|Une passe|
+*De quelle couleur est un ballon de basket classique ?|Orange|Bleu|Blanc|Vert|
+À quelle hauteur se trouve le panier ?|3,05 m|2,50 m|3,50 m|4 m|
+Combien de quart-temps y a-t-il dans un match de basket ?|Quatre|Deux|Trois|Cinq|
+Combien de secondes une équipe a-t-elle pour tirer ?|24|10|30|45|
+*Que n'a-t-on pas le droit de faire avec le ballon en main ?|Marcher sans dribbler|Le passer|Tirer|Sauter|
+Combien d'équipes jouent en NBA ?|30|20|24|40|
+*Dans quel pays se joue surtout la NBA ?|Les États-Unis|La France|L'Espagne|Le Brésil|Une équipe, Toronto, est canadienne.
+*Dans quel film Michael Jordan joue-t-il avec Bugs Bunny ?|Space Jam|Rocky|Cars|Avatar|
+*Quelle marque fabrique les chaussures Air Jordan ?|Nike|Adidas|Puma|Reebok|
+*Quel joueur camerounais a été élu meilleur joueur de la NBA en 2023 ?|Joel Embiid|Pascal Siakam|Luc Mbah a Moute|Christian Koloko|
+Dans quelle ville Joel Embiid est-il né ?|Yaoundé|Douala|Bafoussam|Garoua|
+Avec quelle équipe Pascal Siakam a-t-il été champion NBA en 2019 ?|Toronto|Indiana|Miami|Boston|
+*Quel jeune géant français joue à San Antonio depuis 2023 ?|Victor Wembanyama|Rudy Gobert|Evan Fournier|Nicolas Batum|Il mesure plus de 2,20 m.
+*Quel joueur est surnommé « The Greek Freak » ?|Giannis Antetokounmpo|Nikola Jokić|Luka Dončić|Pau Gasol|
+*Quel pays a gagné l'or olympique en basket masculin à Paris en 2024 ?|Les États-Unis|La France|La Serbie|L'Allemagne|Ils ont battu la France en finale.
+Qui est le meilleur marqueur de l'histoire de la NBA ?|LeBron James|Michael Jordan|Kobe Bryant|Kareem Abdul-Jabbar|Il a dépassé Kareem Abdul-Jabbar en 2023.
+Combien de points Wilt Chamberlain a-t-il marqués dans un seul match en 1962 ?|100|81|73|60|C'est toujours le record.
+Combien de titres NBA Michael Jordan a-t-il gagnés ?|Six|Trois|Quatre|Huit|
+*Quel pivot géant est surnommé « Shaq » ?|Shaquille O'Neal|Hakeem Olajuwon|Yao Ming|Tim Duncan|
+Comment s'appelle la grande ligue africaine de basket, lancée en 2021 ?|La BAL|La CAN|La NBA Afrique|La CAF|
+Qui a été élu meilleur joueur des finales NBA 2026 ?|Jalen Brunson|Victor Wembanyama|Stephen Curry|Jayson Tatum|Avec lui, New York a gagné son premier titre depuis 1973.
+Comment appelle-t-on récupérer le ballon après un tir manqué ?|Un rebond|Un contre|Un dribble|Un écran|
+Quel objet était utilisé comme panier à l'invention du basket ?|Une caisse à pêches|Un seau|Un chapeau|Un pneu|Un vrai panier de fruits, en 1891 !
+
+=== cameroun
+[Dans quelle ville se trouve {} ?][Que trouve-t-on dans cette ville : {} ?]
+*le stade d'Olembé|Yaoundé
+*le stade de Japoma|Douala
+le stade de Roumdé Adjia|Garoua
+le stade de Kouékong|Bafoussam
+*le palais des rois Bamoun|Foumban
+le jardin botanique au pied du mont Cameroun|Limbé
+*la grande statue de la Nouvelle Liberté|Douala
+le monument de la Réunification aux spirales|Yaoundé
+le marché Mokolo|Yaoundé
+*le marché Mboppi|Douala
+le grand pont sur le Wouri|Douala
+[Quel plat camerounais prépare-t-on surtout avec {} ?][-]
+*des feuilles amères et des arachides|Le ndolè
+du haricot cornille écrasé et de l'huile rouge|Le koki
+*du poulet, des plantains mûrs et des légumes|Le poulet DG
+du taro pilé et une sauce à l'huile de palme|Le taro sauce jaune
+*de la viande grillée en brochettes et du piment|Le soya
+des graines de courge écrasées|Le mets de pistache
+*du manioc fermenté, roulé en long bâton|Le bobolo
+des feuilles d'okok et du waterleaf|L'eru
+[Pour quel sport est connu ce Camerounais ou cette Camerounaise : {} ?][Qui est connu pour ce sport : {} ?]
+*Samuel Eto'o|Le football
+*Roger Milla|Le football
+*Vincent Aboubakar|Le football
+*André Onana|Le football
+Gaëlle Enganamouit|Le football
+*Francis Ngannou|Le MMA
+*Joel Embiid|Le basket
+Pascal Siakam|Le basket
+Françoise Mbango|Le triple saut
+[libre]
+*Quelle est la capitale du Cameroun ?|Yaoundé|Douala|Bafoussam|Garoua|
+*Quelle ville est la capitale économique du Cameroun ?|Douala|Yaoundé|Kribi|Limbé|
+*Comment surnomme-t-on l'équipe nationale de football du Cameroun ?|Les Lions indomptables|Les Éléphants|Les Super Eagles|Les Lions de la Teranga|
+*Combien de fois le Cameroun a-t-il gagné la CAN de football ?|Cinq|Trois|Deux|Sept|1984, 1988, 2000, 2002 et 2017.
+*Quel est le plus haut sommet du Cameroun ?|Le mont Cameroun|Le mont Manengouba|Le mont Bamboutos|Le mont Oku|C'est un volcan de plus de 4 000 mètres.
+*Quelles sont les deux langues officielles du Cameroun ?|Le français et l'anglais|Le français et l'ewondo|L'anglais et le pidgin|Le français et le fulfuldé|
+*Combien de régions compte le Cameroun ?|Dix|Huit|Douze|Cinq|
+*De quelle couleur est l'étoile du drapeau camerounais ?|Jaune|Rouge|Verte|Blanche|
+*Quelles sont les couleurs du drapeau camerounais ?|Vert, rouge, jaune|Vert, blanc, rouge|Bleu, jaune, rouge|Noir, rouge, vert|
+*Quel jour célèbre-t-on la fête nationale du Cameroun ?|Le 20 mai|Le 1er janvier|Le 11 février|Le 14 juillet|
+Quel jour célèbre-t-on la fête de la Jeunesse au Cameroun ?|Le 11 février|Le 20 mai|Le 8 mars|Le 1er mai|
+*Quel est l'indicatif téléphonique du Cameroun ?|+237|+225|+221|+241|
+*Quelle monnaie utilise-t-on au Cameroun ?|Le franc CFA|Le naira|Le cedi|L'euro|
+*Quel fleuve traverse Douala ?|Le Wouri|La Sanaga|Le Nyong|La Bénoué|
+Quel est le plus long fleuve du Cameroun ?|La Sanaga|Le Wouri|Le Nyong|La Lobé|
+*Quel océan borde le Cameroun ?|L'Atlantique|L'océan Indien|Le Pacifique|L'Arctique|
+*Près de quelle ville les chutes de la Lobé se jettent-elles dans la mer ?|Kribi|Limbé|Douala|Buéa|
+*De quelle couleur est le sable des plages de Limbé ?|Noir|Rouge|Rose|Vert|Il vient de la lave du mont Cameroun.
+*Comment appelle-t-on les motos-taxis au Cameroun ?|Les bendskins|Les zémidjans|Les gbakas|Les matatus|
+*Comment appelle-t-on le mélange de français, d'anglais et de langues du pays ?|Le camfranglais|Le nouchi|Le lingala|Le créole|
+*Que signifie DG dans « poulet DG » ?|Directeur général|Du Grill|Double goût|Douala Garoua|
+*Que mange-t-on souvent avec les beignets et la bouillie au petit-déjeuner ?|Des haricots|Des frites|Du riz|Des pâtes|C'est le fameux BHB.
+Quelle ville est surnommée « la ville aux sept collines » ?|Yaoundé|Douala|Bamenda|Buéa|
+*Quel célèbre poivre porte le nom d'une ville camerounaise ?|Le poivre de Penja|Le poivre de Kribi|Le poivre d'Edéa|Le poivre de Foumban|
+De quel peuple le Ngondo est-il la grande fête ?|Les Sawa|Les Bamoun|Les Peuls|Les Béti|Elle se déroule au bord du Wouri.
+Quel roi bamoun a inventé une écriture ?|Le sultan Njoya|Rudolf Douala Manga Bell|Charles Atangana|Martin Paul Samba|
+*Comment s'appelle la grande robe ample portée par les femmes sawa ?|Le kaba|Le boubou|Le pagne|Le sari|
+De quelle zone vient le toghu, un habit noir brodé de couleurs vives ?|Du Nord-Ouest|De l'Est|Du Sud|De l'Extrême-Nord|
+*Dans quel pays le Cameroun a-t-il gagné l'or olympique en football en 2000 ?|L'Australie|La Grèce|Les États-Unis|La France|C'était aux Jeux de Sydney.
+*Que faisait Roger Milla après ses buts en 1990 ?|Il dansait au poteau de corner|Un salto|Il s'asseyait|Il embrassait l'arbitre|
+*Qui a marqué le but de la victoire en finale de la CAN 2017 ?|Vincent Aboubakar|Samuel Eto'o|Benjamin Moukandjo|Clinton Njie|
+*Avec quel club espagnol Samuel Eto'o a-t-il gagné la Ligue des champions ?|Barcelone|Real Madrid|Séville|Valence|
+*À quel poste joue André Onana ?|Gardien de but|Défenseur|Milieu|Attaquant|
+De quel pays la famille du chanteur Tayc est-elle originaire ?|Le Cameroun|Le Sénégal|La RD Congo|Le Bénin|
+Quel musicien camerounais jouait du saxophone sur « Soul Makossa » ?|Manu Dibango|Richard Bona|Petit-Pays|Ben Decca|
+*Quelle danse camerounaise a donné son nom au tube « Soul Makossa » ?|Le makossa|Le bikutsi|Le mbolé|Le bend-skin|
+De quelle région vient le bikutsi ?|Le Centre|L'Extrême-Nord|Le Nord-Ouest|L'Adamaoua|
+*Quel fruit fait-on frire en tranches dorées appelées « dodo » ou « missolè » ?|La banane plantain|La mangue|L'ananas|L'avocat|
+Quel lac camerounais a dégagé un gaz mortel en 1986 ?|Le lac Nyos|Le lac Tchad|Le lac Barombi|Le lac Ossa|
+*Quel animal est l'emblème de l'équipe nationale de football ?|Le lion|L'éléphant|L'aigle|La panthère|
+Dans quelle ville se trouve la première université anglophone du pays ?|Buéa|Douala|Dschang|Ngaoundéré|
+Quelle course à pied grimpe chaque année un volcan camerounais ?|La Course de l'espoir|Le Marathon des sables|Le Tour du Cameroun|La Course du Wouri|

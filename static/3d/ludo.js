@@ -19,8 +19,8 @@ function face(n) {
 export function creerLudo() {
   semer(5);
   const scene = new T.Scene(), g = new T.Group(); scene.add(g); scene.background = new T.Color('#c98aa0'); scene.fog = new T.Fog('#c98aa0', 15, 34);
-  scene.add(new T.HemisphereLight('#ffe9d6', '#6a5a8a', 1.7));
-  const s = new T.DirectionalLight('#ffe0b5', 2.7); s.position.set(-4, 9, 3.5); s.castShadow = true; s.shadow.mapSize.set(1024, 1024);
+  scene.add(new T.HemisphereLight('#ffe0c4', '#4d3f6e', 1.15));
+  const s = new T.DirectionalLight('#ffd296', 3.7); s.position.set(-5.2, 7.6, 3); s.castShadow = true; s.shadow.mapSize.set(1024, 1024);
   Object.assign(s.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 1, far: 20 }); s.shadow.bias = -.0008; s.shadow.normalBias = .02; scene.add(s);
   rue(g);
   const table = new T.Group(); g.add(table);

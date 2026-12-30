@@ -5,7 +5,7 @@ import math, os, sys, tempfile
 import bpy, bmesh
 import numpy as np
 from mathutils import kdtree
-from PIL import Image, ImageDraw
+from PIL import Image, ImageFilter, ImageDraw
 
 SORTIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "static", "avatars")
 TMP = tempfile.mkdtemp()
@@ -45,7 +45,7 @@ def matiere(couleur=None, rug=.5, sss=0., coat=0., metal=0., sheen=0., image=Non
     if image:
         t = n.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(image); l.new(t.outputs["Color"], b.inputs["Base Color"])
     if bump:
-        t = n.new("ShaderNodeTexNoise"); t.inputs["Scale"].default_value = 60
+        t = n.new("ShaderNodeTexNoise"); t.inputs["Scale"].default_value = 85; t.inputs["Detail"].default_value = 8
         c = n.new("ShaderNodeBump"); c.inputs["Strength"].default_value = bump; c.inputs["Distance"].default_value = .02
         l.new(t.outputs[0], c.inputs["Height"]); l.new(c.outputs[0], b.inputs["Normal"])
     return m
@@ -200,7 +200,7 @@ def personnage(k):
             if not b.use_fake_user: coll.remove(b)
     P = bpy.data.objects.new("tete", None); sc.collection.objects.link(P)
     tete, col = visage(k)
-    peau = matiere(None, .52, sss=.18, attribut=True, bump=.06); unie = matiere(k["peau"], .45, sss=.18)
+    peau = matiere(None, .46, sss=.30, attribut=True, bump=.13, coat=.06); unie = matiere(k["peau"], .42, sss=.30, bump=.13)
     objet(tete, F8, peau, col, parent=P)
     avant = np.where(D8[:, 1] < -.15)[0]; kd = kdtree.KDTree(len(avant))
     for i, a in enumerate(avant): kd.insert((tete[a, 0], tete[a, 2], 0), i)
@@ -383,7 +383,7 @@ def studio():
 def lumieres(fond):
     cam = bpy.data.cameras.new("c"); cam.lens = 112; o = bpy.data.objects.new("c", cam); sc.collection.objects.link(o)
     o.location = (0, -11.2, -.05); o.rotation_euler = (math.radians(90.2), 0, 0); sc.camera = o
-    for loc, e, t, c in (((-4, -5, 4.5), 620, 3, (1, .93, .84)), ((5, -4, 1), 190, 4, (.80, .88, 1)), ((3.5, 4, 3.5), 900, 2, tuple(.4 + .6 * lin(fond))), ((-4, 3.5, 2), 500, 2, (1, .85, .7))):
+    for loc, e, t, c in (((-4, -5, 4.5), 880, 1.5, (1, .92, .82)), ((5, -4, 1), 140, 4, (1, .93, .88)), ((3.5, 4, 3.5), 1300, 1.6, tuple(.4 + .6 * lin(fond))), ((-4, 3.5, 2), 650, 1.6, (1, .85, .7))):
         l = bpy.data.lights.new("l", "AREA"); l.energy, l.size, l.color = e, t, c
         q = bpy.data.objects.new("l", l); sc.collection.objects.link(q); q.location = loc
         q.rotation_euler = (-__import__("mathutils").Vector(loc)).to_track_quat("-Z", "Y").to_euler()
@@ -418,7 +418,7 @@ if __name__ == "__main__":
     r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA"; sc.view_settings.view_transform = "Standard"
     if not sc.world: sc.world = bpy.data.worlds.new("w")
     sc.world.use_nodes = True; bg = sc.world.node_tree.nodes.get("Background")
-    if bg: bg.inputs[0].default_value, bg.inputs[1].default_value = (.75, .82, 1, 1), .35
+    if bg: bg.inputs[0].default_value, bg.inputs[1].default_value = (.75, .82, 1, 1), .2
     for i in [int(a) for a in sys.argv[1:]] or range(len(AV)):
         rng = np.random.default_rng(i + 3); k = AV[i]
         studio(); brille.use_fake_user = True
@@ -426,6 +426,14 @@ if __name__ == "__main__":
         r.filepath = f"{TMP}/a.png"; bpy.ops.render.render(write_still=True)
         p = Image.open(r.filepath).convert("RGBA"); n = p.width
         yy, xx = np.mgrid[0:n, 0:n] / n; h = np.exp(-(((xx - .5) / .45) ** 2 + ((yy - .42) / .45) ** 2))[..., None]
-        c0 = np.array([int(k["fond"][j:j + 2], 16) for j in (1, 3, 5)]); f = c0 * (.80 + .20 * h) + 40 * h
-        im = Image.fromarray(np.clip(f, 0, 255).astype("u1")).convert("RGBA"); im.alpha_composite(p)
+        c0 = np.array([int(k["fond"][j:j + 2], 16) for j in (1, 3, 5)]); f = (c0 * .72 + 22) * (.46 + .62 * h) + np.array([30, 20, 10]) * h
+        im = Image.fromarray(np.clip(f, 0, 255).astype("u1")).convert("RGBA")
+        # ombre portée sur le fond : la tête se détache
+        a = Image.new("L", p.size); a.paste(p.getchannel("A"), (int(n * .055), int(n * .045)))
+        a = a.filter(ImageFilter.GaussianBlur(n * .035)).point(lambda v: int(v * .42))
+        o = Image.new("RGBA", p.size, tuple(int(v * .25) for v in c0) + (0,)); o.putalpha(a); im.alpha_composite(o); im.alpha_composite(p)
+        # étalonnage : contraste, hautes lumières chaudes, ombres froides, bords assombris
+        x = np.asarray(im.convert("RGB"), "f4") / 255; x = x * .55 + (x * x * (3 - 2 * x)) * .45
+        g = x.mean(2, keepdims=True); x = x + (g - .5) * np.array([.07, .015, -.07]); x *= 1.05 - .30 * np.clip(((xx - .5) ** 2 + (yy - .45) ** 2) * 2, 0, 1)[..., None]
+        im = Image.fromarray(np.clip(x * 255, 0, 255).astype("u1"))
         im.convert("RGB").resize((256, 256), Image.LANCZOS).save(f"{SORTIE}/{i}.webp", quality=86, method=6); print("avatar", i, flush=True)

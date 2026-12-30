@@ -51,7 +51,7 @@ export function rue(g) {
 const THEMES = {
   // Terrain de quartier : bitume peint, immeubles, bombes de peinture
   ville: {
-    fond: '#c98aa0', ciel: ['#ffe9d6', '#6a5a8a', 1.7], soleil: ['#ffe0b5', 3],
+    fond: '#c98aa0', ciel: ['#ffe0c4', '#4d3f6e', 1.15], soleil: ['#ffd296', 3.9],
     decor(g) {
       rue(g);
       const dessus = toile(PX, PX, (c, l) => {
@@ -72,7 +72,7 @@ const THEMES = {
   },
   // Table sculptée posée sur une étoffe indigo
   bois: {
-    fond: '#131b3f', ciel: ['#ffe2b8', '#3a2f55', 1.5], soleil: ['#ffd9a0', 3.3],
+    fond: '#131b3f', ciel: ['#ffe2b8', '#2c2348', 1.1], soleil: ['#ffcf8c', 4],
     decor(g) {
       sol(g, mat('#fff', { roughness: 1, map: toile(512, 512, (c, l) => {
         c.fillStyle = '#1c2a63'; c.fillRect(0, 0, l, l); c.strokeStyle = '#8f9ddb'; c.lineWidth = 7; c.setLineDash([12, 8]);
@@ -138,7 +138,7 @@ const THEMES = {
   },
   // Tracé au doigt dans le sable, galets et coquillages
   sable: {
-    fond: '#e9c48f', ciel: ['#fff3da', '#c99a63', 1.6], soleil: ['#fff0d0', 3.2],
+    fond: '#e9c48f', ciel: ['#fff3da', '#a87a4c', 1.15], soleil: ['#ffe6b4', 3.8],
     decor(g) {
       const relief = toile(PX, PX, (c, l) => {
         c.fillStyle = '#999'; c.fillRect(0, 0, l, l); for (let i = 0; i < 26000; i++) { const v = Math.floor(hasard(120, 185)); c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(hasard(0, l), hasard(0, l), 2, 2); }
@@ -172,7 +172,7 @@ const THEMES = {
   },
   // Page de cahier, crayon et capsules de bouteille
   cahier: {
-    fond: '#8a5a36', ciel: ['#ffffff', '#b08a66', 1.7], soleil: ['#fff6e6', 2.6],
+    fond: '#8a5a36', ciel: ['#ffffff', '#8f6c4e', 1.25], soleil: ['#ffecc8', 3.2],
     decor(g) {
       sol(g, mat('#fff', { map: toile(1024, 1024, (c, l) => { veines(c, l, l, '#a86f43', ['#7a4a28', '#c78d5c', '#8f5a34'], 160); for (let x = 0; x < l; x += 256) { c.fillStyle = '#5e3719'; c.fillRect(0, x, l, 5); } }, [7, 7]), roughness: .7 }));
       const page = toile(PX, PX, (c, l) => {
@@ -206,7 +206,7 @@ export function creerPlateau(nom) {
   const th = THEMES[nom] || THEMES.ville, scene = new T.Scene(), g = new T.Group(); scene.add(g);
   scene.background = new T.Color(th.fond); scene.fog = new T.Fog(th.fond, 15, 34);
   scene.add(new T.HemisphereLight(...th.ciel));
-  const s = new T.DirectionalLight(...th.soleil); s.position.set(-4, 9, 3.5); s.castShadow = true; s.shadow.mapSize.set(1024, 1024);
+  const s = new T.DirectionalLight(...th.soleil); s.position.set(-5.2, 7.6, 3); s.castShadow = true; s.shadow.mapSize.set(1024, 1024);
   Object.assign(s.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 1, far: 20 }); s.shadow.bias = -.0008; s.shadow.normalBias = .02; scene.add(s);
   const animer = th.decor(g);
 

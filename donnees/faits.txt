@@ -460,7 +460,6 @@ Someone Like You|Adele
 Umbrella|Rihanna
 Halo|Beyoncé
 Rolling in the Deep|Adele
-Shape of You|Ed Sheeran
 Happy, tube de 2013|Pharrell Williams
 Respect, version de 1967|Aretha Franklin
 I Will Always Love You, version du film Bodyguard|Whitney Houston
@@ -478,11 +477,6 @@ Premier Gaou|Magic System
 Pata Pata|Miriam Makeba
 Yéké Yéké|Mory Kanté
 Sweet Mother|Prince Nico Mbarga
-Calm Down|Rema
-Essence|Wizkid
-Last Last|Burna Boy
-Jerusalema|Master KG
-Coller la petite|Franko
 Asimbonanga|Johnny Clegg
 
 [De quel pays vient cet artiste ou ce groupe : {} ?][Quel artiste vient de ce pays : {} ?]
@@ -673,7 +667,7 @@ le jet d'eau géant sur le lac|Genève
 le Vieux-Port et Notre-Dame de la Garde|Marseille
 le Capitole et la Cité de l'espace|Toulouse
 
-[Dans quel pays se trouve {} ?][Que trouve-t-on dans ce pays : {} ?]
+[Dans quel pays peut-on voir {} ?][Que trouve-t-on dans ce pays : {} ?]
 la Grande Muraille|La Chine
 l'armée de terre cuite de Xi'an|La Chine
 la pyramide de Khéops|L'Égypte

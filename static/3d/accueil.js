@@ -210,10 +210,10 @@ function feux(g) {
 export function creerAccueil() {
   semer(7);
   const scene = new T.Scene(); scene.fog = new T.Fog('#ef8f6a', 22, 80);
-  scene.add(new T.HemisphereLight('#ffc9a8', '#6a4a7a', 1.7));
-  const soleil = new T.DirectionalLight('#ffd9a0', 3.1); soleil.position.set(-7, 9, 9); soleil.castShadow = true;
+  scene.add(new T.HemisphereLight('#ffb98f', '#4a3566', 1.05));
+  const soleil = new T.DirectionalLight('#ffc77a', 4.3); soleil.position.set(-7, 9, 9); soleil.castShadow = true;
   Object.assign(soleil.shadow.camera, { left: -9, right: 9, top: 8, bottom: -6, near: 1, far: 34 }); soleil.shadow.mapSize.set(1024, 1024); soleil.shadow.bias = -.0008; soleil.shadow.normalBias = .03; scene.add(soleil);
-  const contre = new T.DirectionalLight('#ff8a5a', 1.6); contre.position.set(-8, 5, -20); scene.add(contre);
+  const contre = new T.DirectionalLight('#ff7a45', 2.4); contre.position.set(-8, 5, -20); scene.add(contre);
   ciel(scene); mont(scene); skyline(scene); quai(scene);
   const anime = [
     mer(scene), palmier(scene, -3.7, 2.2, 4.3, .5), palmier(scene, 8.6, 2, 4.6, -.6), palmier(scene, -9.5, 2, 4.8, .6), palmier(scene, 14, 2, 4.5, -.4),

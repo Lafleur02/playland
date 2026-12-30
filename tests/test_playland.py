@@ -292,3 +292,15 @@ def test_une_salle_ou_l_on_attend_reste_ouverte():
     with serveur.verrou: serveur.nettoyer()
     assert code in serveur.salles
     x.disconnect(); serveur.salles[code]["vu"] -= 10 * 3600; serveur.nettoyer(); assert code not in serveur.salles
+
+
+def test_themes_detente():
+    from quiz import DETENTE, Quiz
+    for genre, minimum in (("musique", 300), ("basket", 80), ("cameroun", 80)):
+        banque = DETENTE[genre]
+        assert len(banque) >= minimum and len({q["id"] for q in banque}) == len(banque)
+        for q in banque:
+            assert q["bonne"] not in q["faux"] and "{}" not in q["texte"] and "~" not in q["texte"] + q["bonne"] + "".join(q["faux"]), q
+        p = Quiz(genre); p.preparer(); assert len(p.questions) == 10 and {x["genre"] for x in p.questions} == {genre}
+    q = next(q for q in DETENTE["musique"] if "Gasolina" in q["texte"] and "Rsko" in q["texte"])
+    assert q["bonne"] == "Tiakola" and not {"Rsko", "Daddy Yankee"} & set(q["faux"])

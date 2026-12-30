@@ -15,10 +15,35 @@ let moi = null, etat = null, selection = null, avatar = 0, entre = false, idSall
 const lire = (c) => { try { return localStorage.getItem(c); } catch { return null; } };
 const ecrire = (c, v) => { try { localStorage.setItem(c, v); } catch {} };
 
+// ---- petits mouvements ----
+const CALME = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const GESTES = {
+  saut: [[{ transform: 'none' }, { transform: 'translateY(4%) scale(1.08,.9)' }, { transform: 'translateY(-26%) scale(.95,1.08) rotate(-5deg)' }, { transform: 'translateY(3%) scale(1.06,.94)' }, { transform: 'none' }], 620],
+  non: [[{ transform: 'none' }, { transform: 'translateX(-9%) rotate(-5deg)' }, { transform: 'translateX(9%) rotate(5deg)' }, { transform: 'translateX(-6%) rotate(-3deg)' }, { transform: 'none' }], 460],
+};
+function bouger(e, geste) { if (e && !CALME) e.animate(GESTES[geste][0], { duration: GESTES[geste][1], easing: 'ease-out' }); }
+// Drapeau en tissu : dessiné une fois, colonne par colonne, avec des plis, de l'ombre et le grain de la toile
+function tissu(src, L) {
+  const H = Math.round(L * .75), marge = L * .035, c = creer('canvas', { className: 'tissu', width: L, height: Math.round(H + marge * 2) }), x2d = c.getContext('2d'), img = creer('img', { src });
+  const depart = Math.random() * 6, pli = (x) => Math.sin(x * 6.4 + depart) * .7 + Math.sin(x * 14.7 + depart * 1.9) * .3;
+  img.onload = () => {
+    for (let x = 0; x < L; x++) x2d.drawImage(img, x / L * img.naturalWidth, 0, img.naturalWidth / L, img.naturalHeight, x, marge + pli(x / L) * marge * (.3 + .7 * x / L), 1, H);
+    x2d.globalCompositeOperation = 'source-atop';
+    const g = x2d.createLinearGradient(0, 0, L, L * .2);                        // creux sombres, crêtes éclairées
+    for (let i = 0; i <= 48; i++) { const x = i / 48, v = pli(x + .06) - pli(x - .06); g.addColorStop(x, v > 0 ? `rgba(12,4,24,${Math.min(.5, v * .62).toFixed(3)})` : `rgba(255,240,214,${Math.min(.34, -v * .4).toFixed(3)})`); }
+    x2d.fillStyle = g; x2d.fillRect(0, 0, L, c.height);
+    const o = x2d.createLinearGradient(0, 0, 0, c.height); o.addColorStop(0, 'rgba(255,236,200,.14)'); o.addColorStop(.45, 'rgba(0,0,0,0)'); o.addColorStop(1, 'rgba(10,2,24,.32)');
+    x2d.fillStyle = o; x2d.fillRect(0, 0, L, c.height);
+    x2d.fillStyle = 'rgba(0,0,0,.075)'; for (let y = 0; y < c.height; y += 3) x2d.fillRect(0, y, L, 1);
+    x2d.fillStyle = 'rgba(255,255,255,.05)'; for (let x = 0; x < L; x += 3) x2d.fillRect(x, 0, 1, c.height);
+  };
+  return creer('span', { className: 'drapeau', ariaHidden: 'true' }, c);
+}
+
 // ---- profil ----
-const image = (n) => `/static/avatars/${n}.webp?v=3`;
+const image = (n) => `/static/avatars/${n}.webp?v=4`;
 function choisirAvatar(n) {
-  avatar = n; $('portrait').src = image(n);
+  avatar = n; $('portrait').src = image(n); bouger($('portrait'), 'saut');
   [...$('avatars').children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
 }
 for (let n = 0; n < NB_AVATARS; n++) {
@@ -208,7 +233,7 @@ function minuteur(restant, duree, visible = true) {
 function installer(type) {
   if (type === typePose && decorPose === !!window.scene3d) return;
   typePose = type; decorPose = !!window.scene3d;
-  $('scene').classList.toggle('quiz', type === 'quiz'); $('scene').classList.toggle('ludo', type === 'ludo');
+  $('jeu').classList.toggle('compact', type !== 'marelle'); $('scene').classList.toggle('quiz', type === 'quiz'); $('scene').classList.toggle('ludo', type === 'ludo');
   $('themes').hidden = type !== 'marelle'; $('quiz').hidden = type !== 'quiz'; $('ludo2d').hidden = type !== 'ludo' || decorPose;
   $('lancer').hidden = true; $('touches').replaceChildren(); $('joueurs').classList.remove('tablee', 'foule'); $('classement').hidden = true;
   if (type === 'quiz') window.scene3d?.montrerAccueil('cadre');
@@ -373,14 +398,16 @@ function afficherQuiz() {
   compteEnCours = setInterval(() => { if (--n < 1) { arreterChrono(); return; } c.textContent = n; sons.jouer('top'); }, 1000);
 }
 
+const ICONES = { Drapeaux: '🚩', Capitales: '🏙️', 'Culture générale': '💡', Musique: '🎵', Basket: '🏀', Cameroun: '🦁' };
 socket.on('question', (q) => {
   arreterChrono(); $('compte')?.remove(); images.forEach((u) => URL.revokeObjectURL(u)); images = [];
   const neuve = question?.numero !== q.numero; question = q; if (neuve) { choix = null; retenirQuestion(q.id); }
   t0 = performance.now() - (q.duree - q.restant) * 1000;
-  $('quiz-numero').textContent = `Question ${q.numero + 1} sur ${etat?.partie.total ?? 10}`; $('quiz-genre').textContent = q.genre;
+  $('quiz-numero').textContent = `Question ${q.numero + 1} sur ${etat?.partie.total ?? 10}`; $('quiz-genre').replaceChildren(creer('i', { textContent: ICONES[q.genre] ?? '', ariaHidden: 'true', className: q.genre === 'Basket' ? 'rebond' : '' }), q.genre);
   $('quiz-texte').textContent = q.texte; $('quiz-note').textContent = '';
-  $('quiz-image').hidden = !q.image; if (q.image) $('quiz-image').src = urlImage(q.image);
-  $('options').replaceChildren(...q.options.map((o, i) => creer('button', { type: 'button', onclick: () => repondre(i), ariaLabel: o.image ? `Drapeau ${i + 1}` : null }, o.image ? creer('img', { src: urlImage(o.image), alt: '' }) : o.texte)));
+  $('quiz-image').hidden = !q.image; $('quiz-image').replaceChildren(...(q.image ? [tissu(urlImage(q.image), 480)] : []));
+  if (neuve && !CALME) $('quiz-texte').animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  $('options').replaceChildren(...q.options.map((o, i) => creer('button', { type: 'button', onclick: () => repondre(i), ariaLabel: o.image ? `Drapeau ${i + 1}` : null }, o.image ? tissu(urlImage(o.image), 300) : o.texte)));
   const barre = $('chrono').firstElementChild; barre.className = '';
   chronoAnim = barre.animate([{ transform: `scaleX(${q.restant / q.duree})`, background: '#ffc93c' }, { background: '#ffc93c', offset: .6 }, { transform: 'scaleX(0)', background: '#ff5a5a' }], { duration: q.restant * 1000, fill: 'forwards' });
 });
@@ -406,6 +433,7 @@ socket.on('solution', (s) => {
   const mien = s.gains[moi], justes = s.gains.filter((g) => g).length, rapide = s.gains.indexOf(Math.max(...s.gains)), nom = etat.joueurs[rapide].pseudo;
   $('quiz-note').textContent = s.note || (!justes ? (s.choix[moi] === null ? 'Temps écoulé.' : 'Personne n\'a trouvé.') : mien && rapide === moi ? (justes > 1 ? 'Bien joué, tu es le plus rapide !' : 'Bien joué, tu es seul à trouver !') : mien ? `Bien joué ! ${nom} a été plus rapide.` : justes === 1 ? `Seul ${nom} a trouvé.` : `${justes} joueurs ont trouvé.`);
   s.gains.forEach((g, j) => { if (g && (j === moi || s.gains.length <= 2)) envoler(j, '+' + g); });
+  setTimeout(() => s.gains.forEach((g, j) => bouger(document.querySelector(`.joueur.j${j} img`), g ? 'saut' : 'non')), 90);
   sons.jouer(mien ? 'bon' : 'rate');
 });
 

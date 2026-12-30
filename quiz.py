@@ -7,7 +7,9 @@ import time
 from pathlib import Path
 
 DOSSIER = Path(__file__).parent / "donnees"
-MODES = {"mix": "Mélange", "drapeaux": "Drapeaux", "capitales": "Capitales", "culture": "Culture générale"}
+MODES = {"mix": "Mélange", "drapeaux": "Drapeaux", "capitales": "Capitales", "culture": "Culture générale",
+         "musique": "Musique", "basket": "Basket", "cameroun": "Cameroun"}
+THEMES = ("musique", "basket", "cameroun")
 NB_QUESTIONS = 10
 DUREE = 12          # secondes pour répondre
 PAYS = json.loads((DOSSIER / "pays.json").read_text("utf-8"))
@@ -64,7 +66,49 @@ def _charger_culture():
     return banque
 
 
+def _charger_themes():
+    """Musique, basket, Cameroun : {genre: questions}. « sujet » évite deux questions sur la même personne dans une partie."""
+    themes, genre, entete, groupe = {g: [] for g in THEMES}, None, None, []
+
+    def ajouter(texte, bonne, faux, sujet, note="", connu=False):
+        faux = list(dict.fromkeys(f for f in faux if f != bonne))
+        if len(faux) >= 3:
+            themes[genre].append({"id": _numero(genre, texte, bonne), "bloc": f"{genre}:{sujet}", "texte": _majuscule(texte), "bonne": bonne,
+                                  "faux": faux, "note": note, "connu": connu})
+
+    def vider():
+        if not entete or entete == "[libre]":
+            return
+        aller, retour = entete[1:-1].split("][")
+        for a, b, aussi, connu in groupe:
+            titre, _, precision = a.partition("~")
+            if aller != "-":
+                texte = aller.replace("« {} »", f"« {titre} », {precision}" if precision else f"« {titre} »").replace("{}", titre)
+                justes = {b} | set(aussi) | {y for x, y, _, _ in groupe if x == a}
+                ajouter(texte, b, [y for _, y, _, _ in groupe if y not in justes], b, connu=connu)
+            if retour != "-":
+                siens = {x.partition("~")[0] for x, y, z, _ in groupe if y == b or b in z}
+                ajouter((retour.replace("de {}", "d'{}") if b[0] in "AEIOUÉ" else retour).replace("{}", b), titre, [t for t in (x.partition("~")[0] for x, *_ in groupe) if t not in siens], b, connu=connu)
+
+    for ligne in (DOSSIER / "themes.txt").read_text("utf-8").splitlines():
+        if not ligne.strip() or ligne.startswith("#"):
+            continue
+        if ligne.startswith(("===", "[")):
+            vider()
+            groupe, entete = [], ligne if ligne.startswith("[") else None
+            genre = ligne[3:].strip() if ligne.startswith("===") else genre
+            continue
+        connu, c = ligne.startswith("*"), ligne.lstrip("*").split("|")
+        if entete == "[libre]":
+            ajouter(c[0], c[1], c[2:5], c[1], c[5], connu)
+        else:
+            groupe.append((c[0], c[1], c[2].split(",") if len(c) > 2 else [], connu))
+    vider()
+    return themes
+
+
 CULTURE = _charger_culture()
+DETENTE = _charger_themes()
 # Drapeaux (presque) identiques : jamais dans la même question. Celui de l'Afghanistan dépend du régime.
 JUMEAUX = [{"td", "ro"}, {"id", "mc"}, {"nl", "lu"}, {"id", "pl"}, {"mc", "pl"}]
 SANS_DRAPEAU = {"af"}
@@ -113,8 +157,13 @@ def creer_question(genre, vues, deja):
     image, note = None, ""
     if genre == "culture":
         libres = [c for c in CULTURE if c["bloc"] not in deja]
-        poids = lambda c: 0.35 if c["bloc"] in ("frontière", "continent") else 2 if c["bloc"].startswith("libre") else 1
+        poids = lambda c: 0.35 if c["bloc"] in ("frontière", "continent") else 6 if c["bloc"].startswith("libre") else 1
         q = _choisir(libres, vues, poids)
+        deja.add(q["bloc"])
+        texte, note = q["texte"], q["note"]
+        options = [{"texte": _majuscule(t)} for t in [q["bonne"]] + _faux_proches(q)]
+    elif genre in THEMES:
+        q = _choisir([c for c in DETENTE[genre] if c["bloc"] not in deja], vues, lambda c: 4 if c["connu"] else 1)
         deja.add(q["bloc"])
         texte, note = q["texte"], q["note"]
         options = [{"texte": _majuscule(t)} for t in [q["bonne"]] + _faux_proches(q)]
@@ -155,7 +204,10 @@ class Quiz:
         self.points, self.bonnes, self.reponses = [0] * nb_joueurs, [0] * nb_joueurs, [None] * nb_joueurs
         genres = [self.mode] * NB_QUESTIONS
         if self.mode == "mix":
-            genres = ["culture"] * 5 + random.choice([["drapeaux"] * 3 + ["capitales"] * 2, ["drapeaux"] * 2 + ["capitales"] * 3])
+            genres = ["musique"] * 3 + ["drapeaux"] * 2 + ["culture"] * 2 + ["basket", "cameroun", "capitales"]
+            # un thème presque épuisé laisse sa place à la culture générale plutôt que de se répéter
+            epuises = {g for g in THEMES if len({c["bloc"] for c in DETENTE[g] if c["id"] not in (vues or {})}) < 3}
+            genres = ["culture" if g in epuises else g for g in genres]
             random.shuffle(genres)
         deja = set()
         self.questions = [creer_question(g, vues or {}, deja) for g in genres]
